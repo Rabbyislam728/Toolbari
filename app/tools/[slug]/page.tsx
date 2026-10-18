@@ -26,14 +26,17 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
 
   if (!tool) {
     return {
-      title: 'Tool Not Found — ToolBari',
+      title: 'Tool Not Found',
     };
   }
 
   return {
-    title: `${tool.name} — Free, Fast & Private Online Tool | ToolBari`,
+    title: `${tool.name} — Free, Fast & Private Online Tool`,
     description: tool.longDescription,
     keywords: tool.keywords,
+    alternates: {
+      canonical: `/tools/${slug}`,
+    },
     openGraph: {
       title: `${tool.name} — ToolBari`,
       description: tool.description,
@@ -63,6 +66,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: tool.name,
+    url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.toolbari.bond'}/tools/${tool.slug}`,
     description: tool.description,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'All',

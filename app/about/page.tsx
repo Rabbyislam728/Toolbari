@@ -2,8 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'About ToolBari — Fast, Private, In-Browser Utilities',
+  title: 'About — Fast, Private, In-Browser Utilities',
   description: 'The story and architecture behind ToolBari: why client-side utilities are the future of digital tools.',
+  alternates: {
+    canonical: '/about',
+  },
 };
 
 export default function AboutPage() {

@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — ToolBari',
+  title: 'Privacy Policy',
   description: 'Learn how ToolBari protects your privacy with 100% client-side browser processing.',
+  alternates: {
+    canonical: '/privacy',
+  },
 };
 
 export default function PrivacyPage() {

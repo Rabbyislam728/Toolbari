@@ -19,13 +19,16 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   if (!category) {
     return {
-      title: 'Category Not Found — ToolBari',
+      title: 'Category Not Found',
     };
   }
 
   return {
     title: `${category.name} — Free, Fast & Private Online Utilities`,
     description: category.description,
+    alternates: {
+      canonical: `/categories/${slug}`,
+    },
     openGraph: {
       title: `${category.name} — ToolBari`,
       description: category.description,
