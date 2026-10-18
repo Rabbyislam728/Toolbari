@@ -3,22 +3,24 @@
 /* ─── CUSTOM PROPERTIES (Design Tokens) ─────────────────── */
 :root {
   /* Precision Workbench — Warm Tactile Paper */
-  --color-bg: #F4F1EA;
+  --color-bg: #F6F3EC;
   --color-bg-alt: #ECE7DD;
-  --color-bg-card: #FFFFFF;
-  --color-border: #E0DAD0;
-  --color-border-hover: #C5BDAE;
+  --color-bg-card: #FBFAF6;
+  --color-border: #DCD7CA;
+  --color-border-hover: #C2BAA9;
 
   /* Typography */
   --color-text: #111111;
-  --color-text-secondary: #58534A;
-  --color-text-muted: #878277;
+  --color-text-secondary: #5E5A52;
+  --color-text-muted: #6B675E;
 
   /* Accent — Signal Orange (Sparse, Tactical) */
   --color-accent: #FF5B1F;
   --color-accent-hover: #E04B14;
+  --color-accent-text: #D9430F;
   --color-accent-light: rgba(255, 91, 31, 0.08);
   --color-accent-muted: rgba(255, 91, 31, 0.18);
+  --color-on-accent: #111111;
 
   /* Status */
   --color-success: #15803D;
@@ -61,8 +63,10 @@
 
   --color-accent: #FF5B1F;
   --color-accent-hover: #FF723E;
+  --color-accent-text: #FF723E;
   --color-accent-light: rgba(255, 91, 31, 0.12);
   --color-accent-muted: rgba(255, 91, 31, 0.25);
+  --color-on-accent: #111111;
 
   --color-success: #22C55E;
   --color-warning: #F59E0B;
@@ -874,6 +878,46 @@ input[type="range"]::-webkit-slider-thumb {
   animation-play-state: paused;
 }
 
+/* Rotated Tape Band Ticker */
+.tape-band-container {
+  overflow: hidden;
+  padding: 32px 0;
+  width: 100%;
+  user-select: none;
+  position: relative;
+}
+.tape-band-surface {
+  width: 112%;
+  margin-left: -6%;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  transform: rotate(-2deg);
+  padding: 14px 0;
+  box-shadow: 0 4px 20px -2px rgba(255, 91, 31, 0.25);
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+.tape-band-track {
+  display: flex;
+  flex-shrink: 0;
+  gap: 28px;
+  animation: tapeMarquee 40s linear infinite;
+  align-items: center;
+  will-change: transform;
+}
+@keyframes tapeMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.tape-band-surface:hover .tape-band-track {
+  animation-play-state: paused;
+}
+
 /* Precision Keyboard Focus Rings */
 a:focus-visible,
 button:focus-visible,
@@ -892,7 +936,8 @@ input:focus-visible {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .marquee-content {
+  .marquee-content,
+  .tape-band-track {
     animation: none !important;
   }
 }

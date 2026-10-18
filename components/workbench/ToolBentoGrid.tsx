@@ -7,6 +7,8 @@ import { tools, type ToolDefinition } from '@/config/tools';
 import { ToolWorkbenchCard } from './ToolWorkbenchCard';
 import { CategoryTabs } from './CategoryTabs';
 
+import { RotatedTapeTicker } from './RotatedTapeTicker';
+
 interface ToolBentoGridProps {
   onOpenCommandPalette: () => void;
 }
@@ -14,11 +16,6 @@ interface ToolBentoGridProps {
 export function ToolBentoGrid({ onOpenCommandPalette }: ToolBentoGridProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Ticker tools list (scrolling ticker between sections)
-  const tickerTools = useMemo(() => {
-    return tools.slice(0, 24);
-  }, []);
 
   // Filtered tools
   const filteredTools = useMemo(() => {
@@ -46,39 +43,8 @@ export function ToolBentoGrid({ onOpenCommandPalette }: ToolBentoGridProps) {
 
   return (
     <div id="tools-grid" style={{ display: 'flex', flexDirection: 'column', gap: '48px' }}>
-      {/* ─── INFINITE MARQUEE TICKER ───────────────────────── */}
-      <div
-        className="marquee-container"
-        style={{
-          padding: '12px 0',
-          borderTop: '1px solid var(--color-border)',
-          borderBottom: '1px solid var(--color-border)',
-          backgroundColor: 'var(--color-bg-alt)',
-        }}
-      >
-        <div className="marquee-content">
-          {[...tickerTools, ...tickerTools].map((t, idx) => (
-            <div
-              key={`${t.id}-${idx}`}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '11px',
-                fontWeight: 600,
-                color: 'var(--color-text-secondary)',
-                letterSpacing: '0.04em',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <span style={{ color: 'var(--color-accent)' }}>+</span>
-              <span>{t.name.toUpperCase()}</span>
-              <span style={{ color: 'var(--color-text-muted)', fontSize: '10px' }}>[{t.category}]</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* ─── ROTATED ACCENT TAPE BAND ──────────────────────── */}
+      <RotatedTapeTicker />
 
       {/* ─── CONTROLS: SEARCH & CATEGORY SWITCHER ────────── */}
       <div
