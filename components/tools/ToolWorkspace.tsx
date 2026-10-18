@@ -24,6 +24,10 @@ export function ToolWorkspace({ tool }: ToolWorkspaceProps) {
     return <PdfCompressor tool={tool} />;
   }
 
+  if (tool.slug === 'image-to-pdf' || tool.slug === 'images-to-pdf') {
+    return <PdfTools tool={tool} />;
+  }
+
   if (tool.slug === 'zip-compressor' || tool.slug === 'zip-editor') {
     return <ZipTools tool={tool} />;
   }

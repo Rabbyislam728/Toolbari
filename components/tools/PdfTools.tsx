@@ -1,12 +1,91 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import type { ToolDefinition } from '@/config/tools';
 import { PDFDocument, degrees, rgb, StandardFonts } from 'pdf-lib';
 import { ResultPanel } from '@/components/workbench/ResultPanel';
 
 interface PdfToolsProps {
   tool: ToolDefinition;
+}
+
+// Convert any image (PNG, WebP, JPG, BMP) to JPEG bytes for pdf-lib embedding
+async function convertImageToJpegBytes(
+  file: File
+): Promise<{ bytes: Uint8Array; width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const canvas = document.createElement('canvas');
+      const w = img.naturalWidth || img.width || 800;
+      const h = img.naturalHeight || img.height || 600;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('Failed to create canvas context for image.'));
+        return;
+      }
+      // Fill with solid white for transparent regions
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error(`Failed to encode image: ${file.name}`));
+            return;
+          }
+          blob
+            .arrayBuffer()
+            .then((ab) => {
+              resolve({ bytes: new Uint8Array(ab), width: w, height: h });
+            })
+            .catch(reject);
+        },
+        'image/jpeg',
+        0.92
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error(`Could not load image: ${file.name}`));
+    };
+    img.src = url;
+  });
+}
+
+// Helper to parse page range strings like "1-3, 5, 8-10" into 0-indexed indices
+function parsePageNumbers(rangeStr: string, totalPages: number): number[] {
+  const pages = new Set<number>();
+  const parts = rangeStr.split(/[,;\s]+/);
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    if (trimmed.includes('-')) {
+      const [startStr, endStr] = trimmed.split('-');
+      const start = parseInt(startStr?.trim() || '', 10);
+      const end = parseInt(endStr?.trim() || '', 10);
+      if (!isNaN(start) && !isNaN(end)) {
+        const min = Math.min(start, end);
+        const max = Math.max(start, end);
+        for (let i = min; i <= max; i++) {
+          if (i >= 1 && i <= totalPages) {
+            pages.add(i - 1);
+          }
+        }
+      }
+    } else {
+      const pageNum = parseInt(trimmed, 10);
+      if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
+        pages.add(pageNum - 1);
+      }
+    }
+  }
+  return Array.from(pages);
 }
 
 export function PdfTools({ tool }: PdfToolsProps) {
@@ -23,13 +102,66 @@ export function PdfTools({ tool }: PdfToolsProps) {
   const [rotationAngle, setRotationAngle] = useState<number>(90);
   const [watermarkText, setWatermarkText] = useState<string>('CONFIDENTIAL');
   const [pageNumberFormat, setPageNumberFormat] = useState<string>('Page {n} of {total}');
+
+  // PDF Text Extraction state
+  const [extractedText, setExtractedText] = useState<string | null>(null);
+  const [copiedText, setCopiedText] = useState(false);
+
+  // PDF Metadata state
   const [pdfMeta, setPdfMeta] = useState<{ title: string; author: string; subject: string }>({
     title: '',
     author: '',
     subject: '',
   });
+  const [viewedMetadata, setViewedMetadata] = useState<{
+    fileName: string;
+    fileSize: string;
+    pageCount: number;
+    title: string;
+    author: string;
+    subject: string;
+    creator: string;
+    producer: string;
+    creationDate: string;
+    modificationDate: string;
+  } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isMultiFile =
+    tool.slug === 'pdf-merge' || tool.slug === 'images-to-pdf' || tool.slug === 'image-to-pdf';
+
+  // Read metadata automatically if tool is pdf-metadata
+  useEffect(() => {
+    if (tool.slug === 'pdf-metadata' && files.length > 0) {
+      (async () => {
+        try {
+          const buffer = await files[0].arrayBuffer();
+          const pdf = await PDFDocument.load(buffer);
+          const meta = {
+            fileName: files[0].name,
+            fileSize: `${(files[0].size / 1024).toFixed(1)} KB`,
+            pageCount: pdf.getPageCount(),
+            title: pdf.getTitle() || 'None',
+            author: pdf.getAuthor() || 'None',
+            subject: pdf.getSubject() || 'None',
+            creator: pdf.getCreator() || 'None',
+            producer: pdf.getProducer() || 'None',
+            creationDate: pdf.getCreationDate() ? pdf.getCreationDate()!.toLocaleString() : 'None',
+            modificationDate: pdf.getModificationDate() ? pdf.getModificationDate()!.toLocaleString() : 'None',
+          };
+          setViewedMetadata(meta);
+          setPdfMeta({
+            title: pdf.getTitle() || '',
+            author: pdf.getAuthor() || '',
+            subject: pdf.getSubject() || '',
+          });
+        } catch {
+          // If load fails, user can click execute to see error
+        }
+      })();
+    }
+  }, [files, tool.slug]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(e.target.files || []);
@@ -38,11 +170,18 @@ export function PdfTools({ tool }: PdfToolsProps) {
     setError(null);
     setStatusMessage(null);
     setResultUrl(null);
+    setExtractedText(null);
+    setViewedMetadata(null);
 
-    if (tool.slug === 'pdf-merge' || tool.slug === 'images-to-pdf' || tool.slug === 'image-to-pdf') {
+    if (isMultiFile) {
       setFiles((prev) => [...prev, ...selected]);
     } else {
       setFiles([selected[0]]);
+    }
+
+    // Reset input so re-selecting same files triggers change event
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
@@ -59,7 +198,7 @@ export function PdfTools({ tool }: PdfToolsProps) {
     });
   };
 
-  // Execution engine using pdf-lib
+  // Execution engine
   const processPdf = async () => {
     if (!files.length) return;
     setIsProcessing(true);
@@ -82,40 +221,38 @@ export function PdfTools({ tool }: PdfToolsProps) {
           copiedPages.forEach((page) => mergedPdf.addPage(page));
         }
 
-        const pdfBytes = await mergedPdf.save();
+        const pdfBytes = await mergedPdf.save({ useObjectStreams: true });
         const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName('merged-document.pdf');
-        setStatusMessage(`Successfully merged ${files.length} documents into one!`);
+        setStatusMessage(`Successfully merged ${files.length} documents into one.`);
       }
 
-      // 2. IMAGES TO PDF
+      // 2. IMAGES TO PDF / IMAGE TO PDF
       else if (tool.slug === 'images-to-pdf' || tool.slug === 'image-to-pdf') {
+        if (files.length === 0) {
+          throw new Error('Please select at least one image to convert to PDF.');
+        }
+
         const doc = await PDFDocument.create();
 
         for (const file of files) {
-          const buffer = await file.arrayBuffer();
-          let img;
-          if (file.type === 'image/jpeg' || file.name.endsWith('.jpg') || file.name.endsWith('.jpeg')) {
-            img = await doc.embedJpg(buffer);
-          } else {
-            img = await doc.embedPng(buffer);
-          }
-
-          const page = doc.addPage([img.width, img.height]);
-          page.drawImage(img, {
+          const { bytes, width, height } = await convertImageToJpegBytes(file);
+          const embedded = await doc.embedJpg(bytes);
+          const page = doc.addPage([width, height]);
+          page.drawImage(embedded, {
             x: 0,
             y: 0,
-            width: img.width,
-            height: img.height,
+            width,
+            height,
           });
         }
 
-        const pdfBytes = await doc.save();
+        const pdfBytes = await doc.save({ useObjectStreams: true });
         const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
-        setResultFileName('converted-images.pdf');
-        setStatusMessage(`Converted ${files.length} images into PDF.`);
+        setResultFileName(files.length === 1 ? `${files[0].name.replace(/\.[^.]+$/, '')}.pdf` : 'converted-images.pdf');
+        setStatusMessage(`Converted ${files.length} image${files.length > 1 ? 's' : ''} into a PDF document.`);
       }
 
       // 3. PDF SPLIT / EXTRACT
@@ -125,37 +262,20 @@ export function PdfTools({ tool }: PdfToolsProps) {
         const newPdf = await PDFDocument.create();
         const totalPages = srcPdf.getPageCount();
 
-        // Parse page range like "1-3, 5"
-        const pagesToExtract = new Set<number>();
-        pageRange.split(',').forEach((part) => {
-          const trimmed = part.trim();
-          if (trimmed.includes('-')) {
-            const [start, end] = trimmed.split('-').map((n) => parseInt(n.trim(), 10));
-            if (!isNaN(start) && !isNaN(end)) {
-              for (let i = start; i <= end; i++) {
-                if (i >= 1 && i <= totalPages) pagesToExtract.add(i - 1);
-              }
-            }
-          } else {
-            const pageNum = parseInt(trimmed, 10);
-            if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
-              pagesToExtract.add(pageNum - 1);
-            }
-          }
-        });
+        const pagesToExtract = parsePageNumbers(pageRange, totalPages);
 
-        if (pagesToExtract.size === 0) {
+        if (pagesToExtract.length === 0) {
           throw new Error(`Invalid page range. The document has ${totalPages} pages.`);
         }
 
-        const copied = await newPdf.copyPages(srcPdf, Array.from(pagesToExtract).sort((a, b) => a - b));
+        const copied = await newPdf.copyPages(srcPdf, pagesToExtract.sort((a, b) => a - b));
         copied.forEach((p) => newPdf.addPage(p));
 
-        const pdfBytes = await newPdf.save();
+        const pdfBytes = await newPdf.save({ useObjectStreams: true });
         const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName(`split-${files[0].name}`);
-        setStatusMessage(`Extracted ${pagesToExtract.size} pages successfully!`);
+        setStatusMessage(`Extracted ${pagesToExtract.length} pages successfully!`);
       }
 
       // 4. PDF ROTATE
@@ -169,7 +289,7 @@ export function PdfTools({ tool }: PdfToolsProps) {
           p.setRotation(degrees((curr + rotationAngle) % 360));
         });
 
-        const pdfBytes = await pdf.save();
+        const pdfBytes = await pdf.save({ useObjectStreams: true });
         const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName(`rotated-${files[0].name}`);
@@ -182,13 +302,14 @@ export function PdfTools({ tool }: PdfToolsProps) {
         const pdf = await PDFDocument.load(buffer);
         const total = pdf.getPageCount();
 
-        const toDelete = deletePages
-          .split(',')
-          .map((n) => parseInt(n.trim(), 10) - 1)
-          .filter((n) => !isNaN(n) && n >= 0 && n < total);
+        const toDelete = parsePageNumbers(deletePages, total);
 
         if (toDelete.length === 0) {
-          throw new Error('Please specify valid page numbers to delete.');
+          throw new Error(`Please specify valid page numbers to delete (document has ${total} pages).`);
+        }
+
+        if (toDelete.length >= total) {
+          throw new Error(`Cannot delete all ${total} pages. At least one page must remain in the PDF.`);
         }
 
         // Sort descending to avoid index shift
@@ -196,11 +317,11 @@ export function PdfTools({ tool }: PdfToolsProps) {
           pdf.removePage(idx);
         });
 
-        const pdfBytes = await pdf.save();
+        const pdfBytes = await pdf.save({ useObjectStreams: true });
         const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName(`cleaned-${files[0].name}`);
-        setStatusMessage(`Removed ${toDelete.length} pages. Document now has ${pdf.getPageCount()} pages.`);
+        setStatusMessage(`Removed ${toDelete.length} page${toDelete.length > 1 ? 's' : ''}. Document now has ${pdf.getPageCount()} pages.`);
       }
 
       // 6. PDF WATERMARK
@@ -223,7 +344,7 @@ export function PdfTools({ tool }: PdfToolsProps) {
           });
         });
 
-        const pdfBytes = await pdf.save();
+        const pdfBytes = await pdf.save({ useObjectStreams: true });
         const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName(`watermarked-${files[0].name}`);
@@ -252,14 +373,91 @@ export function PdfTools({ tool }: PdfToolsProps) {
           });
         });
 
-        const pdfBytes = await pdf.save();
+        const pdfBytes = await pdf.save({ useObjectStreams: true });
         const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName(`numbered-${files[0].name}`);
         setStatusMessage(`Numbered ${total} pages successfully.`);
       }
 
-      // Default or compress/metadata fallback
+      // 8. PDF TO TEXT (pdf-text-extract)
+      else if (tool.slug === 'pdf-text-extract') {
+        const pdfjs = await import('pdfjs-dist');
+        if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+          pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+        }
+
+        const buffer = await files[0].arrayBuffer();
+        const loadingTask = pdfjs.getDocument({ data: new Uint8Array(buffer) });
+        const pdfDoc = await loadingTask.promise;
+        const totalPages = pdfDoc.numPages;
+
+        let accumulatedText = '';
+        let foundAnyText = false;
+
+        for (let i = 1; i <= totalPages; i++) {
+          const page = await pdfDoc.getPage(i);
+          const textContent = await page.getTextContent();
+          const pageText = textContent.items
+            .map((item: any) => ('str' in item ? item.str : ''))
+            .join(' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          if (pageText.length > 0) {
+            foundAnyText = true;
+          }
+
+          accumulatedText += `--- Page ${i} of ${totalPages} ---\n${pageText || '[No selectable text on this page]'}\n\n`;
+        }
+
+        setExtractedText(accumulatedText.trim());
+
+        // Prepare downloadable text file
+        const textBlob = new Blob([accumulatedText], { type: 'text/plain;charset=utf-8' });
+        setResultUrl(URL.createObjectURL(textBlob));
+        setResultFileName(`${files[0].name.replace(/\.pdf$/i, '')}-extracted-text.txt`);
+
+        if (!foundAnyText) {
+          setStatusMessage(
+            'Extracted 0 characters of selectable text. This PDF appears to be scanned or contains only images.'
+          );
+        } else {
+          setStatusMessage(`Successfully extracted text from ${totalPages} page${totalPages > 1 ? 's' : ''}!`);
+        }
+      }
+
+      // 9. PDF METADATA (Viewer & Editor)
+      else if (tool.slug === 'pdf-metadata') {
+        const buffer = await files[0].arrayBuffer();
+        const pdf = await PDFDocument.load(buffer);
+
+        if (pdfMeta.title) pdf.setTitle(pdfMeta.title);
+        if (pdfMeta.author) pdf.setAuthor(pdfMeta.author);
+        if (pdfMeta.subject) pdf.setSubject(pdfMeta.subject);
+
+        const pdfBytes = await pdf.save({ useObjectStreams: true });
+        const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
+        setResultUrl(URL.createObjectURL(blob));
+        setResultFileName(`metadata-updated-${files[0].name}`);
+
+        setViewedMetadata({
+          fileName: files[0].name,
+          fileSize: `${(files[0].size / 1024).toFixed(1)} KB`,
+          pageCount: pdf.getPageCount(),
+          title: pdf.getTitle() || 'None',
+          author: pdf.getAuthor() || 'None',
+          subject: pdf.getSubject() || 'None',
+          creator: pdf.getCreator() || 'None',
+          producer: pdf.getProducer() || 'None',
+          creationDate: pdf.getCreationDate() ? pdf.getCreationDate()!.toLocaleString() : 'None',
+          modificationDate: pdf.getModificationDate() ? pdf.getModificationDate()!.toLocaleString() : 'None',
+        });
+
+        setStatusMessage('Metadata updated successfully! Download your updated PDF below.');
+      }
+
+      // Default fallback
       else {
         const buffer = await files[0].arrayBuffer();
         const pdf = await PDFDocument.load(buffer);
@@ -268,7 +466,7 @@ export function PdfTools({ tool }: PdfToolsProps) {
         if (pdfMeta.author) pdf.setAuthor(pdfMeta.author);
         if (pdfMeta.subject) pdf.setSubject(pdfMeta.subject);
 
-        const pdfBytes = await pdf.save();
+        const pdfBytes = await pdf.save({ useObjectStreams: true });
         const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
         setResultUrl(URL.createObjectURL(blob));
         setResultFileName(`processed-${files[0].name}`);
@@ -281,8 +479,29 @@ export function PdfTools({ tool }: PdfToolsProps) {
     }
   };
 
+  const copyExtractedText = () => {
+    if (!extractedText) return;
+    navigator.clipboard.writeText(extractedText);
+    setCopiedText(true);
+    setTimeout(() => setCopiedText(false), 2000);
+  };
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
+      {/* Hidden File Input - PERMANENTLY MOUNTED so ref is never lost */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple={isMultiFile}
+        accept={
+          tool.slug === 'images-to-pdf' || tool.slug === 'image-to-pdf'
+            ? 'image/jpeg,image/png,image/webp,image/gif,image/*'
+            : 'application/pdf,.pdf'
+        }
+        onChange={handleFileChange}
+        style={{ display: 'none' }}
+      />
+
       {/* Upload Box */}
       {files.length === 0 ? (
         <div
@@ -301,14 +520,6 @@ export function PdfTools({ tool }: PdfToolsProps) {
             gap: 16,
           }}
         >
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple={tool.slug === 'pdf-merge' || tool.slug === 'images-to-pdf' || tool.slug === 'image-to-pdf'}
-            accept={tool.slug === 'images-to-pdf' || tool.slug === 'image-to-pdf' ? 'image/jpeg,image/png' : 'application/pdf'}
-            onChange={handleFileChange}
-            style={{ display: 'none' }}
-          />
           <div
             style={{
               width: 56,
@@ -331,24 +542,36 @@ export function PdfTools({ tool }: PdfToolsProps) {
           </div>
           <div>
             <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>
-              {tool.slug === 'pdf-merge' ? 'Click to select multiple PDF files' : 'Click to select PDF document'}
+              {isMultiFile
+                ? tool.slug.includes('image')
+                  ? 'Click to select images to convert into PDF'
+                  : 'Click to select multiple PDF files to merge'
+                : 'Click to select PDF document'}
             </div>
             <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 4 }}>
               Zero server uploads • Fast client-side manipulation
             </div>
           </div>
+          <button type="button" className="btn btn-secondary btn-sm" style={{ pointerEvents: 'none' }}>
+            {isMultiFile ? 'Choose Files' : 'Choose PDF File'}
+          </button>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* File list */}
           <div className="card" style={{ padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <span style={{ fontSize: 14, fontWeight: 700 }}>Selected Files ({files.length})</span>
+              <span style={{ fontSize: 14, fontWeight: 700 }}>
+                Selected File{files.length > 1 ? 's' : ''} ({files.length})
+              </span>
               <button
                 onClick={() => {
                   setFiles([]);
                   setResultUrl(null);
                   setError(null);
+                  setStatusMessage(null);
+                  setExtractedText(null);
+                  setViewedMetadata(null);
                 }}
                 className="btn btn-secondary"
                 style={{ fontSize: 12 }}
@@ -371,30 +594,47 @@ export function PdfTools({ tool }: PdfToolsProps) {
                     fontSize: 13,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ color: 'var(--color-text-muted)', fontWeight: 600 }}>{i + 1}.</span>
-                    <span style={{ fontWeight: 500 }}>{f.name}</span>
-                    <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, overflow: 'hidden' }}>
+                    <span style={{ color: 'var(--color-text-muted)', fontWeight: 600, flexShrink: 0 }}>{i + 1}.</span>
+                    <span style={{ fontWeight: 500, textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                      {f.name}
+                    </span>
+                    <span style={{ color: 'var(--color-text-muted)', fontSize: 12, flexShrink: 0 }}>
                       ({(f.size / 1024).toFixed(1)} KB)
                     </span>
                   </div>
 
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    {i > 0 && (
-                      <button onClick={() => moveFile(i, i - 1)} className="btn btn-ghost" style={{ padding: '4px 6px', fontSize: 11 }} title="Move up">
+                  <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                    {i > 0 && isMultiFile && (
+                      <button
+                        onClick={() => moveFile(i, i - 1)}
+                        className="btn btn-ghost"
+                        style={{ padding: '4px 6px', fontSize: 11 }}
+                        title="Move up"
+                      >
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                           <polyline points="18 15 12 9 6 15" />
                         </svg>
                       </button>
                     )}
-                    {i < files.length - 1 && (
-                      <button onClick={() => moveFile(i, i + 1)} className="btn btn-ghost" style={{ padding: '4px 6px', fontSize: 11 }} title="Move down">
+                    {i < files.length - 1 && isMultiFile && (
+                      <button
+                        onClick={() => moveFile(i, i + 1)}
+                        className="btn btn-ghost"
+                        style={{ padding: '4px 6px', fontSize: 11 }}
+                        title="Move down"
+                      >
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                           <polyline points="6 9 12 15 18 9" />
                         </svg>
                       </button>
                     )}
-                    <button onClick={() => removeFile(i)} className="btn btn-ghost" style={{ padding: '4px 6px', fontSize: 11, color: 'var(--color-error)' }} title="Remove">
+                    <button
+                      onClick={() => removeFile(i)}
+                      className="btn btn-ghost"
+                      style={{ padding: '4px 6px', fontSize: 11, color: 'var(--color-error)' }}
+                      title="Remove"
+                    >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                         <line x1="18" y1="6" x2="6" y2="18" />
                         <line x1="6" y1="6" x2="18" y2="18" />
@@ -405,112 +645,219 @@ export function PdfTools({ tool }: PdfToolsProps) {
               ))}
             </div>
 
-            {(tool.slug === 'pdf-merge' || tool.slug === 'images-to-pdf' || tool.slug === 'image-to-pdf') && (
+            {isMultiFile && (
               <button
+                type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="btn btn-secondary"
                 style={{ marginTop: 12, fontSize: 13, alignSelf: 'flex-start' }}
               >
-                + Add More Files
+                + Add More {tool.slug.includes('image') ? 'Images' : 'PDFs'}
               </button>
             )}
           </div>
 
-          {/* Options Panel */}
-          <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {/* Split / Extract options */}
-            {(tool.slug === 'pdf-split' || tool.slug === 'pdf-extract-pages') && (
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
-                  Pages to Extract (e.g. 1-3, 5, 8-10):
-                </label>
-                <input
-                  type="text"
-                  value={pageRange}
-                  onChange={(e) => setPageRange(e.target.value)}
-                  className="input"
-                  style={{ maxWidth: 300 }}
-                />
+          {/* Metadata Inspector Card */}
+          {tool.slug === 'pdf-metadata' && viewedMetadata && (
+            <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>
+                Document Properties & Metadata
               </div>
-            )}
-
-            {/* Rotate options */}
-            {tool.slug === 'pdf-rotate' && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <label style={{ fontSize: 13, fontWeight: 600 }}>Rotation Angle:</label>
-                {[90, 180, 270].map((deg) => (
-                  <button
-                    key={deg}
-                    onClick={() => setRotationAngle(deg)}
-                    className={`btn ${rotationAngle === deg ? 'btn-primary' : 'btn-secondary'}`}
-                    style={{ fontSize: 13 }}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: 12,
+                }}
+              >
+                {[
+                  { label: 'File Name', val: viewedMetadata.fileName },
+                  { label: 'File Size', val: viewedMetadata.fileSize },
+                  { label: 'Total Pages', val: String(viewedMetadata.pageCount) },
+                  { label: 'Creator', val: viewedMetadata.creator },
+                  { label: 'Producer', val: viewedMetadata.producer },
+                  { label: 'Created', val: viewedMetadata.creationDate },
+                  { label: 'Modified', val: viewedMetadata.modificationDate },
+                ].map((item, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: 'var(--radius-sm)',
+                      backgroundColor: 'var(--color-bg-alt)',
+                      border: '1px solid var(--color-border)',
+                    }}
                   >
-                    {deg}°
-                  </button>
+                    <div style={{ fontSize: 11, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      {item.label}
+                    </div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text)', marginTop: 2, wordBreak: 'break-word' }}>
+                      {item.val}
+                    </div>
+                  </div>
                 ))}
               </div>
-            )}
 
-            {/* Delete pages options */}
-            {tool.slug === 'pdf-delete-pages' && (
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
-                  Pages to Delete (comma-separated, e.g. 1, 4, 7):
-                </label>
-                <input
-                  type="text"
-                  value={deletePages}
-                  onChange={(e) => setDeletePages(e.target.value)}
-                  className="input"
-                  style={{ maxWidth: 300 }}
-                />
+              <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: 16, marginTop: 8 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 12 }}>
+                  Edit Document Metadata:
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Title</label>
+                    <input
+                      type="text"
+                      value={pdfMeta.title}
+                      onChange={(e) => setPdfMeta({ ...pdfMeta, title: e.target.value })}
+                      placeholder="e.g. Annual Financial Report"
+                      className="input"
+                      style={{ width: '100%' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Author</label>
+                    <input
+                      type="text"
+                      value={pdfMeta.author}
+                      onChange={(e) => setPdfMeta({ ...pdfMeta, author: e.target.value })}
+                      placeholder="e.g. John Doe"
+                      className="input"
+                      style={{ width: '100%' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Subject</label>
+                    <input
+                      type="text"
+                      value={pdfMeta.subject}
+                      onChange={(e) => setPdfMeta({ ...pdfMeta, subject: e.target.value })}
+                      placeholder="e.g. Finance, Q4"
+                      className="input"
+                      style={{ width: '100%' }}
+                    />
+                  </div>
+                </div>
               </div>
-            )}
+            </div>
+          )}
 
-            {/* Watermark options */}
-            {tool.slug === 'pdf-watermark' && (
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
-                  Watermark Text:
-                </label>
-                <input
-                  type="text"
-                  value={watermarkText}
-                  onChange={(e) => setWatermarkText(e.target.value)}
-                  className="input"
-                  style={{ maxWidth: 360 }}
-                />
-              </div>
-            )}
+          {/* Options Panel (for other tools) */}
+          {tool.slug !== 'pdf-metadata' && (
+            <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {/* Split / Extract options */}
+              {(tool.slug === 'pdf-split' || tool.slug === 'pdf-extract-pages') && (
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
+                    Pages to Extract (e.g. 1-3, 5, 8-10):
+                  </label>
+                  <input
+                    type="text"
+                    value={pageRange}
+                    onChange={(e) => setPageRange(e.target.value)}
+                    className="input"
+                    style={{ maxWidth: 300 }}
+                  />
+                  <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', display: 'block', marginTop: 4 }}>
+                    Enter single pages or page ranges separated by commas.
+                  </span>
+                </div>
+              )}
 
-            {/* Page numbers format */}
-            {tool.slug === 'pdf-page-numbers' && (
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
-                  Numbering Format (use {'{n}'} for current page, {'{total}'} for total):
-                </label>
-                <input
-                  type="text"
-                  value={pageNumberFormat}
-                  onChange={(e) => setPageNumberFormat(e.target.value)}
-                  className="input"
-                  style={{ maxWidth: 360 }}
-                />
-              </div>
-            )}
+              {/* Rotate options */}
+              {tool.slug === 'pdf-rotate' && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <label style={{ fontSize: 13, fontWeight: 600 }}>Rotation Angle:</label>
+                  {[90, 180, 270].map((deg) => (
+                    <button
+                      key={deg}
+                      type="button"
+                      onClick={() => setRotationAngle(deg)}
+                      className={`btn ${rotationAngle === deg ? 'btn-primary' : 'btn-secondary'}`}
+                      style={{ fontSize: 13 }}
+                    >
+                      {deg}°
+                    </button>
+                  ))}
+                </div>
+              )}
 
-            {/* Run Button - Centered */}
-            <button
-              onClick={processPdf}
-              disabled={isProcessing}
-              className="btn btn-primary"
-              style={{ alignSelf: 'center', padding: '12px 32px', fontSize: 14 }}
-            >
-              {isProcessing ? 'Processing PDF...' : `Execute ${tool.name}`}
-            </button>
-          </div>
+              {/* Delete pages options */}
+              {tool.slug === 'pdf-delete-pages' && (
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
+                    Pages to Delete (e.g. 1, 3-5, 8):
+                  </label>
+                  <input
+                    type="text"
+                    value={deletePages}
+                    onChange={(e) => setDeletePages(e.target.value)}
+                    className="input"
+                    style={{ maxWidth: 300 }}
+                  />
+                  <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', display: 'block', marginTop: 4 }}>
+                    Supports individual pages and page ranges (e.g. 1-3, 5). At least one page must remain.
+                  </span>
+                </div>
+              )}
 
-          {/* Success result view */}
+              {/* Watermark options */}
+              {tool.slug === 'pdf-watermark' && (
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
+                    Watermark Text:
+                  </label>
+                  <input
+                    type="text"
+                    value={watermarkText}
+                    onChange={(e) => setWatermarkText(e.target.value)}
+                    className="input"
+                    style={{ maxWidth: 360 }}
+                  />
+                </div>
+              )}
+
+              {/* Page numbers format */}
+              {tool.slug === 'pdf-page-numbers' && (
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
+                    Numbering Format (use {'{n}'} for current page, {'{total}'} for total):
+                  </label>
+                  <input
+                    type="text"
+                    value={pageNumberFormat}
+                    onChange={(e) => setPageNumberFormat(e.target.value)}
+                    className="input"
+                    style={{ maxWidth: 360 }}
+                  />
+                </div>
+              )}
+
+              {/* PDF to Text description */}
+              {tool.slug === 'pdf-text-extract' && (
+                <div style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+                  Extracts all digital text from every page of your PDF document directly inside your browser. Scanned documents without OCR text layer will return empty text.
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Execute Button */}
+          <button
+            onClick={processPdf}
+            disabled={isProcessing}
+            className="btn btn-primary"
+            style={{ alignSelf: 'center', padding: '12px 32px', fontSize: 14 }}
+          >
+            {isProcessing
+              ? 'Processing Document...'
+              : tool.slug === 'pdf-text-extract'
+              ? 'Extract Text Now'
+              : tool.slug === 'pdf-metadata'
+              ? 'Save & Download Updated PDF'
+              : `Execute ${tool.name}`}
+          </button>
+
+          {/* Success / Status result view */}
           {statusMessage && (
             <div
               style={{
@@ -534,14 +881,49 @@ export function PdfTools({ tool }: PdfToolsProps) {
             </div>
           )}
 
+          {/* Extracted Text Area for PDF to Text */}
+          {tool.slug === 'pdf-text-extract' && extractedText !== null && (
+            <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: 14, fontWeight: 700 }}>Extracted Content</span>
+                <button
+                  type="button"
+                  onClick={copyExtractedText}
+                  className="btn btn-secondary"
+                  style={{ fontSize: 12, padding: '4px 12px' }}
+                >
+                  {copiedText ? 'Copied to Clipboard!' : 'Copy Text'}
+                </button>
+              </div>
+              <textarea
+                readOnly
+                value={extractedText}
+                rows={12}
+                className="input"
+                style={{
+                  width: '100%',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                  resize: 'vertical',
+                }}
+              />
+            </div>
+          )}
+
+          {/* Download Action with ResultPanel & SupportButton */}
           {resultUrl && (
             <ResultPanel
               downloadUrl={resultUrl}
               filename={resultFileName}
-              downloadLabel="Download PDF"
+              downloadLabel={
+                tool.slug === 'pdf-text-extract'
+                  ? 'Download Extracted Text (.txt)'
+                  : 'Download PDF'
+              }
               stats={
-                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-text)' }}>
-                  Your Document is Ready
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>
+                  Your Output Document is Ready
                 </div>
               }
             />

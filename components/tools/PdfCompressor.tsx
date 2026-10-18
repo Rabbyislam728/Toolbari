@@ -422,12 +422,29 @@ export function PdfCompressor({ tool }: PdfCompressorProps) {
             <ResultPanel
               downloadUrl={resultUrl}
               filename={`compressed-${file.name}`}
-              downloadLabel={`Download Compressed PDF (${formatBytes(resultSize)})`}
+              downloadLabel={
+                percentSaved > 0
+                  ? `Download Compressed PDF (${formatBytes(resultSize)})`
+                  : `Download Optimized PDF (${formatBytes(resultSize)})`
+              }
               stats={
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-success)' }}>
-                    PDF Compressed Successfully
+                  <div
+                    style={{
+                      fontSize: 15,
+                      fontWeight: 700,
+                      color: percentSaved > 0 ? 'var(--color-success)' : 'var(--color-text)',
+                    }}
+                  >
+                    {percentSaved > 0
+                      ? 'PDF Compressed Successfully'
+                      : 'Document is Already Optimally Compressed'}
                   </div>
+                  {percentSaved === 0 && (
+                    <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', maxWidth: 460 }}>
+                      This PDF already uses efficient vector graphics and compression. Rasterizing it further would degrade visual clarity without saving disk space.
+                    </div>
+                  )}
                   <div
                     style={{
                       display: 'flex',
@@ -451,12 +468,12 @@ export function PdfCompressor({ tool }: PdfCompressorProps) {
 
                     <div>
                       <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)' }}>AFTER</div>
-                      <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-success)' }}>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: percentSaved > 0 ? 'var(--color-success)' : 'var(--color-text)' }}>
                         {formatBytes(resultSize)}
                       </div>
                     </div>
 
-                    {percentSaved > 0 && (
+                    {percentSaved > 0 ? (
                       <span
                         style={{
                           padding: '3px 8px',
@@ -470,6 +487,21 @@ export function PdfCompressor({ tool }: PdfCompressorProps) {
                         }}
                       >
                         -{percentSaved}% REDUCED
+                      </span>
+                    ) : (
+                      <span
+                        style={{
+                          padding: '3px 8px',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--color-bg-alt)',
+                          border: '1px solid var(--color-border)',
+                          color: 'var(--color-text-muted)',
+                          fontSize: 12,
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 600,
+                        }}
+                      >
+                        OPTIMIZED
                       </span>
                     )}
                   </div>

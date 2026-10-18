@@ -279,6 +279,11 @@ export function ImageTools({ tool }: ImageToolsProps) {
             c.width = isRotated90or270 ? renderH : renderW;
             c.height = isRotated90or270 ? renderW : renderH;
 
+            if (mimeType === 'image/jpeg') {
+              cCtx.fillStyle = bgColor;
+              cCtx.fillRect(0, 0, c.width, c.height);
+            }
+
             cCtx.translate(c.width / 2, c.height / 2);
             cCtx.rotate((rotation * Math.PI) / 180);
             cCtx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
@@ -909,7 +914,10 @@ export function ImageTools({ tool }: ImageToolsProps) {
             )}
 
             {/* Background color picker for transparent conversion */}
-            {(tool.slug === 'png-to-jpg' || tool.slug === 'webp-to-jpg' || (tool.slug === 'image-compressor' && compressFormat === 'jpeg')) && (
+            {(tool.slug === 'png-to-jpg' ||
+              tool.slug === 'webp-to-jpg' ||
+              (tool.slug === 'image-compressor' && compressFormat === 'jpeg') ||
+              (tool.slug === 'image-resizer' && resizerFormat === 'jpeg')) && (
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
                 <label style={{ fontSize: 13, fontWeight: 600 }}>Background Color for Transparent Areas:</label>
                 <input

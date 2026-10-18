@@ -12,7 +12,66 @@ interface TextToolsProps {
 export function TextTools({ tool }: TextToolsProps) {
   const [input, setInput] = useState<string>('');
   const [output, setOutput] = useState<string>('');
+  const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
+
+  // URL Encoder / Decoder
+  const encodeUrlComponent = () => {
+    setError(null);
+    try {
+      setOutput(encodeURIComponent(input));
+    } catch (err: any) {
+      setError('URL encoding failed: ' + (err?.message || 'Invalid characters'));
+    }
+  };
+
+  const decodeUrlComponent = () => {
+    setError(null);
+    try {
+      setOutput(decodeURIComponent(input.replace(/\+/g, ' ')));
+    } catch (err: any) {
+      setError('Malformed URI sequence: ' + (err?.message || 'Invalid percent encoding'));
+    }
+  };
+
+  const encodeFullUrl = () => {
+    setError(null);
+    try {
+      setOutput(encodeURI(input));
+    } catch (err: any) {
+      setError('Full URL encoding failed: ' + (err?.message || 'Invalid URI'));
+    }
+  };
+
+  // HTML Entity Encoder / Escape
+  const escapeHtml = () => {
+    setError(null);
+    const map: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    };
+    setOutput(input.replace(/[&<>"']/g, (m) => map[m]));
+  };
+
+  const encodeAllEntities = () => {
+    setError(null);
+    setOutput(
+      input.replace(/[\u00A0-\u9999<>&"']/gim, (i) => `&#${i.charCodeAt(0)};`)
+    );
+  };
+
+  const unescapeHtml = () => {
+    setError(null);
+    try {
+      const doc = new DOMParser().parseFromString(input, 'text/html');
+      setOutput(doc.documentElement.textContent || '');
+    } catch (err: any) {
+      setError('HTML unescape failed: ' + (err?.message || 'Invalid HTML entity sequence'));
+    }
+  };
 
   // Text diff states
   const [diffOriginal, setDiffOriginal] = useState<string>('The quick brown fox jumps over the lazy dog.');
@@ -537,7 +596,51 @@ export function TextTools({ tool }: TextToolsProps) {
                 </div>
               </div>
             )}
+
+            {tool.slug === 'url-encoder' && (
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+                <button onClick={encodeUrlComponent} className="btn btn-primary btn-sm">
+                  Encode Component (encodeURIComponent)
+                </button>
+                <button onClick={decodeUrlComponent} className="btn btn-secondary btn-sm">
+                  Decode Component (decodeURIComponent)
+                </button>
+                <button onClick={encodeFullUrl} className="btn btn-secondary btn-sm">
+                  Encode Full URL (encodeURI)
+                </button>
+              </div>
+            )}
+
+            {tool.slug === 'html-entity-encoder' && (
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+                <button onClick={escapeHtml} className="btn btn-primary btn-sm">
+                  Escape HTML (&lt;, &gt;, &amp;, &quot;, &#39;)
+                </button>
+                <button onClick={encodeAllEntities} className="btn btn-secondary btn-sm">
+                  Encode All Entities (&#NNN;)
+                </button>
+                <button onClick={unescapeHtml} className="btn btn-secondary btn-sm">
+                  Unescape / Decode Entities
+                </button>
+              </div>
+            )}
           </div>
+
+          {error && (
+            <div
+              style={{
+                padding: '10px 14px',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.25)',
+                color: 'var(--color-error)',
+                fontSize: 13,
+                textAlign: 'center',
+              }}
+            >
+              {error}
+            </div>
+          )}
 
           {/* Processed Output */}
           {output && (
