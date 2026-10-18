@@ -8,6 +8,7 @@ import { PdfTools } from './PdfTools';
 import { PdfEditor } from './PdfEditor';
 import { TextTools } from './TextTools';
 import { DevTools } from './DevTools';
+import { ZipTools } from './ZipTools';
 
 interface ToolWorkspaceProps {
   tool: ToolDefinition;
@@ -16,6 +17,10 @@ interface ToolWorkspaceProps {
 export function ToolWorkspace({ tool }: ToolWorkspaceProps) {
   if (tool.slug === 'pdf-editor' || tool.slug === 'pdf-viewer') {
     return <PdfEditor tool={tool} />;
+  }
+
+  if (tool.slug === 'zip-compressor' || tool.slug === 'zip-editor') {
+    return <ZipTools tool={tool} />;
   }
 
   switch (tool.category) {

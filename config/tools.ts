@@ -1192,6 +1192,54 @@ export const tools: ToolDefinition[] = [
     relatedTools: ['text-diff', 'json-formatter'],
     faqs: [],
   },
+  {
+    id: 'zip-compressor',
+    slug: 'zip-compressor',
+    name: 'ZIP Compressor & Maker',
+    description: 'Compress and package files into an optimized .zip archive directly in your browser.',
+    longDescription: 'Select multiple files or folders, set your desired compression level (from Fast Store to Maximum Ultra), and generate a clean, compressed .zip file in seconds without uploading anything to a server.',
+    category: 'developer',
+    keywords: ['zip', 'compress zip', 'create zip', 'make zip', 'zip file', 'zip folder', 'archive', 'unzip'],
+    icon: 'Archive',
+    featured: true,
+    isNew: true,
+    status: 'active',
+    relatedTools: ['zip-editor', 'image-compressor', 'pdf-merge'],
+    faqs: [
+      {
+        question: 'Are my files uploaded to any server during compression?',
+        answer: 'No. ToolBari processes all ZIP compression 100% locally in your browser memory using WebAssembly and client-side JavaScript. Your files never leave your device.'
+      },
+      {
+        question: 'What compression levels are supported?',
+        answer: 'You can choose between Store (level 0, no compression, fastest), Standard (level 6, balanced speed and size), and Maximum (level 9, highest possible compression ratio).'
+      }
+    ],
+  },
+  {
+    id: 'zip-editor',
+    slug: 'zip-editor',
+    name: 'ZIP File Editor & Extractor',
+    description: 'Open, inspect, edit, add, or delete files inside ZIP archives and extract contents.',
+    longDescription: 'Upload any existing ZIP file to view its contents, extract individual files, delete unwanted files, inject new files, and re-download an updated ZIP archive all within your browser.',
+    category: 'developer',
+    keywords: ['zip editor', 'edit zip', 'extract zip', 'unzip', 'delete from zip', 'add to zip', 'view zip', 'read zip'],
+    icon: 'FolderArchive',
+    featured: true,
+    isNew: true,
+    status: 'active',
+    relatedTools: ['zip-compressor', 'json-formatter', 'base64'],
+    faqs: [
+      {
+        question: 'Can I extract individual files from a ZIP archive?',
+        answer: 'Yes. You can preview file details and download any individual file with one click, or click Extract All to download everything.'
+      },
+      {
+        question: 'Can I delete or add files to an existing ZIP without extra software?',
+        answer: 'Yes! ToolBari allows you to delete unwanted files from the archive, upload new files to add into it, and download the updated .zip file immediately.'
+      }
+    ],
+  },
 ];
 
 // ─── HELPER FUNCTIONS ─────────────────────────────────────
