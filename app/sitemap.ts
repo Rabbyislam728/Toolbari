@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { tools, categories } from '@/config/tools';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://toolbari.com';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.toolbari.bond';
 
   const staticPages: MetadataRoute.Sitemap = [
     {

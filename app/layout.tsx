@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     "text tools",
     "developer utilities",
   ],
-  metadataBase: new URL("https://toolbari.com"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.toolbari.bond"),
   openGraph: {
     type: "website",
     locale: "en_US",
