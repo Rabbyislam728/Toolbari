@@ -198,14 +198,15 @@ export function WorkbenchFooter() {
           <div
             style={{
               fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(3.4rem, 12vw, 9.6rem)',
+              fontSize: 'clamp(2.4rem, 8.2vw, 6.8rem)',
               fontWeight: 800,
-              lineHeight: 0.9,
+              lineHeight: 0.95,
               color: 'var(--color-text)',
               opacity: isWordmarkHovered ? 0.95 : 0.82,
               letterSpacing: isWordmarkHovered && !shouldReduceMotion ? '0.04em' : '-0.04em',
               transition: 'letter-spacing 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease',
               textAlign: 'center',
+              width: '100%',
             }}
           >
             TOOLBARI
@@ -221,14 +222,22 @@ export function WorkbenchFooter() {
             justifyContent: 'space-between',
             gap: '16px',
             fontFamily: 'var(--font-mono)',
-            fontSize: '11px',
+            fontSize: '12px',
             color: 'var(--color-text-muted)',
             borderTop: '1px solid var(--color-border)',
             paddingTop: '20px',
           }}
         >
-          <div>&copy; 2026 ToolBari &bull; Zero Hassle. Zero Uploads.</div>
-          <div>PRIVACY ARCHITECTURE: ZERO-KNOWLEDGE RAM ISOLATION</div>
+          <div>
+            &copy; 2026 ToolBari &bull; Zero Hassle. Zero Uploads.
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+            <span>
+              Developed by <strong style={{ color: 'var(--color-text)', fontWeight: 700 }}>SciZor</strong>
+            </span>
+            <span>&bull;</span>
+            <span>PRIVACY ARCHITECTURE: ZERO-KNOWLEDGE RAM ISOLATION</span>
+          </div>
         </div>
       </div>
     </footer>
