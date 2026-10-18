@@ -61,7 +61,15 @@ export function Header() {
         <div className="container-main" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 60, gap: 16 }}>
           {/* Logo */}
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', flexShrink: 0 }}>
-            <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--color-text)', letterSpacing: '-0.02em' }}>
+            <span
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 22,
+                fontWeight: 800,
+                color: 'var(--color-text)',
+                letterSpacing: '-0.03em',
+              }}
+            >
               Tool<span style={{ color: 'var(--color-accent)' }}>Bari</span>
             </span>
           </Link>
