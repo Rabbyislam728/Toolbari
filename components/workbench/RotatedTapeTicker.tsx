@@ -16,7 +16,8 @@ export function RotatedTapeTicker() {
         position: 'relative',
         width: '100%',
         overflow: 'hidden',
-        padding: '48px 0',
+        padding: '12px 0 28px 0',
+        marginTop: '-36px',
       }}
     >
       <style>{`
