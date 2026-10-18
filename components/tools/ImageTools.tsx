@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { ToolDefinition } from '@/config/tools';
 import { ResultPanel } from '@/components/workbench/ResultPanel';
+import { ImageFileDetails } from './ImageFileDetails';
 
 interface ImageToolsProps {
   tool: ToolDefinition;
@@ -819,6 +820,9 @@ export function ImageTools({ tool }: ImageToolsProps) {
               Choose Another Image
             </button>
           </div>
+
+          {/* File Details Panel above tool controls */}
+          <ImageFileDetails file={selectedFile} />
 
           {/* Controls Panel */}
           <div

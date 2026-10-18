@@ -10,12 +10,16 @@ import { TextTools } from './TextTools';
 import { DevTools } from './DevTools';
 import { ZipTools } from './ZipTools';
 import { PdfCompressor } from './PdfCompressor';
+import { QrCodeGenerator } from './QrCodeGenerator';
 
 interface ToolWorkspaceProps {
   tool: ToolDefinition;
 }
 
 export function ToolWorkspace({ tool }: ToolWorkspaceProps) {
+  if (tool.slug === 'qr-code-generator') {
+    return <QrCodeGenerator tool={tool} />;
+  }
   if (tool.slug === 'pdf-editor' || tool.slug === 'pdf-viewer') {
     return <PdfEditor tool={tool} />;
   }

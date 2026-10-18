@@ -277,17 +277,30 @@ export const tools: ToolDefinition[] = [
     id: 'image-metadata',
     slug: 'image-metadata',
     name: 'Image Dimensions & Metadata Viewer',
-    description: 'View image dimensions, file size, format, and metadata.',
-    longDescription: 'Inspect images to see their width, height, file size, format, color depth, and other available metadata. No data is uploaded.',
+    description: 'View image dimensions, file size, format, color depth, and EXIF metadata.',
+    longDescription: 'Inspect any image or vector SVG to view pixel dimensions, aspect ratio, resolution (MP), color depth, alpha transparency, exact byte size, and camera EXIF metadata. Zero uploads—all inspection runs privately in your browser.',
     category: 'image',
-    keywords: ['metadata', 'exif', 'dimensions', 'info', 'properties', 'size'],
+    keywords: ['metadata', 'exif', 'dimensions', 'info', 'properties', 'size', 'aspect ratio', 'transparency'],
     icon: 'Info',
     featured: false,
     isNew: false,
     status: 'active',
-    relatedTools: ['image-compressor', 'image-resizer'],
-    supportedFormats: ['JPEG', 'PNG', 'WebP', 'GIF', 'BMP'],
-    faqs: [],
+    relatedTools: ['image-compressor', 'image-resizer', 'color-picker'],
+    supportedFormats: ['JPEG', 'PNG', 'WebP', 'GIF', 'SVG', 'AVIF', 'BMP'],
+    faqs: [
+      {
+        question: 'What image details and metadata can this tool read?',
+        answer: 'It displays exact file sizes, MIME format, pixel dimensions, aspect ratio, megapixels, color depth, alpha transparency status, SVG viewBox attributes, and camera EXIF data (camera model, date taken, orientation, and GPS presence flag).',
+      },
+      {
+        question: 'Does this tool show my private GPS coordinates?',
+        answer: 'No. To protect your privacy, this tool alerts you if GPS metadata is embedded in your photo without exposing your precise coordinates on screen.',
+      },
+      {
+        question: 'Are my images uploaded to any server to read metadata?',
+        answer: 'No. All file reading, EXIF parsing, and dimension extraction are performed entirely inside your web browser using local APIs.',
+      },
+    ],
   },
   {
     id: 'color-picker',
@@ -1223,6 +1236,35 @@ export const tools: ToolDefinition[] = [
         question: 'Can I delete or add files to an existing ZIP without extra software?',
         answer: 'Yes! ToolBari allows you to delete unwanted files from the archive, upload new files to add into it, and download the updated .zip file immediately.'
       }
+    ],
+  },
+  {
+    id: 'qr-code-generator',
+    slug: 'qr-code-generator',
+    name: 'QR Code Generator',
+    description: 'Generate customizable, high-resolution QR codes for URLs, Wi-Fi networks, emails, and text.',
+    longDescription: 'Create clean, scannable QR codes completely client-side in your browser. Customize size, error correction level, foreground and background colors, and quiet zone margins. Export as high-resolution PNG or scalable vector SVG. No data is ever sent to a server.',
+    category: 'developer',
+    keywords: ['qr', 'qr code', 'barcode generator', 'wifi qr', 'url qr', 'svg qr', 'qrcode', 'scanner'],
+    icon: 'QrCode',
+    featured: true,
+    isNew: true,
+    status: 'active',
+    relatedTools: ['url-encoder', 'uuid-generator', 'hash-generator'],
+    supportedFormats: ['PNG output', 'SVG output'],
+    faqs: [
+      {
+        question: 'How much data can a QR code store?',
+        answer: 'A standard QR code can store up to 7,089 numeric characters, 4,296 alphanumeric characters, or approximately 2,953 bytes of binary data depending on the error correction level chosen.',
+      },
+      {
+        question: 'What do the Error Correction Levels (L, M, Q, H) mean?',
+        answer: 'Error correction uses Reed-Solomon codes to restore damaged or obscured portions of the QR code. Level L restores ~7% of data, Level M restores ~15% (recommended for standard use), Level Q restores ~25%, and Level H restores up to ~30% (best when printing on curved/outdoor surfaces or embedding logos).',
+      },
+      {
+        question: 'Is my QR code data or Wi-Fi password sent to any server?',
+        answer: 'No. The entire QR code generation and rendering process runs 100% locally in your browser using client-side JavaScript. Your Wi-Fi credentials, URLs, and text never leave your computer.',
+      },
     ],
   },
 ];
