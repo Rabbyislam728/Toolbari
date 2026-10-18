@@ -101,7 +101,10 @@ export function Header() {
             {/* Search button */}
             <button
               className="btn btn-ghost btn-icon"
-              onClick={() => setSearchOpen(true)}
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('open-command-palette'));
+                setSearchOpen(true);
+              }}
               aria-label="Search tools"
               title="Search (Ctrl+K)"
             >

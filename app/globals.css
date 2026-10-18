@@ -2,92 +2,97 @@
 
 /* ─── CUSTOM PROPERTIES (Design Tokens) ─────────────────── */
 :root {
-  /* Neutral palette — Clean Technical Zinc */
-  --color-bg: #FAFAFA;
-  --color-bg-alt: #F4F4F5;
+  /* Precision Workbench — Warm Tactile Paper */
+  --color-bg: #F4F1EA;
+  --color-bg-alt: #ECE7DD;
   --color-bg-card: #FFFFFF;
-  --color-border: #E4E4E7;
-  --color-border-hover: #D4D4D8;
+  --color-border: #E0DAD0;
+  --color-border-hover: #C5BDAE;
 
   /* Typography */
-  --color-text: #09090B;
-  --color-text-secondary: #52525B;
-  --color-text-muted: #71717A;
+  --color-text: #111111;
+  --color-text-secondary: #58534A;
+  --color-text-muted: #878277;
 
-  /* Accent — Modern Tech Precision Blue (No Purple) */
-  --color-accent: #2563EB;
-  --color-accent-hover: #1D4ED8;
-  --color-accent-light: rgba(37, 99, 235, 0.08);
-  --color-accent-muted: rgba(37, 99, 235, 0.18);
+  /* Accent — Signal Orange (Sparse, Tactical) */
+  --color-accent: #FF5B1F;
+  --color-accent-hover: #E04B14;
+  --color-accent-light: rgba(255, 91, 31, 0.08);
+  --color-accent-muted: rgba(255, 91, 31, 0.18);
 
   /* Status */
-  --color-success: #10B981;
-  --color-warning: #F59E0B;
-  --color-error: #EF4444;
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-error: #DC2626;
 
-  /* Modern Subtle Elevation (No Neon Glows) */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.04);
-  --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.03);
-  --shadow-lg: 0 10px 24px -4px rgb(0 0 0 / 0.07), 0 4px 8px -2px rgb(0 0 0 / 0.03);
+  /* Precision Shadows (Subtle, crisp paper elevation) */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.03);
+  --shadow-lg: 0 12px 28px -4px rgb(0 0 0 / 0.08), 0 4px 8px -2px rgb(0 0 0 / 0.04);
 
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Radius (Crisp toolmaker corners) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
   --radius-xl: 14px;
 
-  /* Transitions */
-  --transition-fast: 140ms ease;
-  --transition-base: 200ms ease;
-  --transition-slow: 280ms ease;
+  /* Fonts */
+  --font-display: 'Fraunces', 'Bricolage Grotesque', serif;
+  --font-heading: 'Bricolage Grotesque', 'Fraunces', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Transitions & Motion */
+  --transition-fast: 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ─── DARK MODE — Clean Deep Obsidian (No Purple, No Glow) ── */
+/* ─── DARK MODE — Deep Terminal Ink & Signal Orange ──────── */
 [data-theme="dark"] {
-  --color-bg: #09090B;
-  --color-bg-alt: #121215;
-  --color-bg-card: #141418;
-  --color-border: #26262B;
-  --color-border-hover: #383842;
+  --color-bg: #0C0C0E;
+  --color-bg-alt: #131317;
+  --color-bg-card: #18181D;
+  --color-border: #272730;
+  --color-border-hover: #3E3E4B;
 
-  --color-text: #F4F4F5;
-  --color-text-secondary: #A1A1AA;
-  --color-text-muted: #71717A;
+  --color-text: #F4F1EA;
+  --color-text-secondary: #9E998E;
+  --color-text-muted: #6B675E;
 
-  --color-accent: #3B82F6;
-  --color-accent-hover: #60A5FA;
-  --color-accent-light: rgba(59, 130, 246, 0.12);
-  --color-accent-muted: rgba(59, 130, 246, 0.22);
+  --color-accent: #FF5B1F;
+  --color-accent-hover: #FF723E;
+  --color-accent-light: rgba(255, 91, 31, 0.12);
+  --color-accent-muted: rgba(255, 91, 31, 0.25);
 
-  --color-success: #10B981;
+  --color-success: #22C55E;
   --color-warning: #F59E0B;
   --color-error: #EF4444;
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35);
-  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.45);
-  --shadow-lg: 0 12px 28px -4px rgb(0 0 0 / 0.55);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 14px 32px -4px rgb(0 0 0 / 0.7);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg: #09090B;
-    --color-bg-alt: #121215;
-    --color-bg-card: #141418;
-    --color-border: #26262B;
-    --color-border-hover: #383842;
-    --color-text: #F4F4F5;
-    --color-text-secondary: #A1A1AA;
-    --color-text-muted: #71717A;
-    --color-accent: #3B82F6;
-    --color-accent-hover: #60A5FA;
-    --color-accent-light: rgba(59, 130, 246, 0.12);
-    --color-accent-muted: rgba(59, 130, 246, 0.22);
-    --color-success: #10B981;
+    --color-bg: #0C0C0E;
+    --color-bg-alt: #131317;
+    --color-bg-card: #18181D;
+    --color-border: #272730;
+    --color-border-hover: #3E3E4B;
+    --color-text: #F4F1EA;
+    --color-text-secondary: #9E998E;
+    --color-text-muted: #6B675E;
+    --color-accent: #FF5B1F;
+    --color-accent-hover: #FF723E;
+    --color-accent-light: rgba(255, 91, 31, 0.12);
+    --color-accent-muted: rgba(255, 91, 31, 0.25);
+    --color-success: #22C55E;
     --color-warning: #F59E0B;
     --color-error: #EF4444;
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.35);
-    --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.45);
-    --shadow-lg: 0 12px 28px -4px rgb(0 0 0 / 0.55);
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.55);
+    --shadow-lg: 0 14px 32px -4px rgb(0 0 0 / 0.7);
   }
 }
 
@@ -825,3 +830,70 @@ input[type="range"]::-webkit-slider-thumb {
     display: flex !important;
   }
 }
+
+/* ─── PRECISION WORKBENCH UTILITIES ─────────────────────── */
+.font-display {
+  font-family: var(--font-display);
+}
+.font-heading {
+  font-family: var(--font-heading);
+}
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Subtle Interactive Dot Grid */
+.workbench-grid-bg {
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+/* Infinite Marquee Ticker */
+.marquee-container {
+  overflow: hidden;
+  user-select: none;
+  display: flex;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.marquee-content {
+  display: flex;
+  flex-shrink: 0;
+  gap: 32px;
+  animation: marquee 32s linear infinite;
+}
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.marquee-container:hover .marquee-content {
+  animation-play-state: paused;
+}
+
+/* Precision Keyboard Focus Rings */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee-content {
+    animation: none !important;
+  }
+}
+
