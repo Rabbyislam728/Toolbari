@@ -67,7 +67,7 @@ export function RotatedTapeTicker() {
             width: 'max-content',
             alignItems: 'center',
             gap: '32px',
-            animation: 'tapeMarqueeInfinite 40s linear infinite',
+            animation: 'tapeMarqueeInfinite 95s linear infinite',
             willChange: 'transform',
           }}
         >

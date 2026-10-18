@@ -902,7 +902,7 @@ input[type="range"]::-webkit-slider-thumb {
   display: flex;
   flex-shrink: 0;
   gap: 28px;
-  animation: tapeMarquee 40s linear infinite;
+  animation: tapeMarquee 95s linear infinite;
   align-items: center;
   will-change: transform;
 }
