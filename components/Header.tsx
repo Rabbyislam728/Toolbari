@@ -217,23 +217,6 @@ export function Header() {
 
       {/* Search Modal */}
       {searchOpen && <SearchModal onClose={() => setSearchOpen(false)} />}
-
-      <style jsx>{`
-        .desktop-nav {
-          display: flex;
-        }
-        .mobile-menu-btn {
-          display: none;
-        }
-        @media (max-width: 900px) {
-          .desktop-nav {
-            display: none !important;
-          }
-          .mobile-menu-btn {
-            display: flex !important;
-          }
-        }
-      `}</style>
     </>
   );
 }
