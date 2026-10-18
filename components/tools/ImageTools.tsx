@@ -16,6 +16,232 @@ function formatBytes(bytes: number): string {
   return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
 }
 
+// Fast analysis to detect true alpha transparency vs fake checkerboard
+function analyzeImageTransparency(img: HTMLImageElement): 'transparent' | 'fake-checkerboard' | 'solid-opaque' {
+  try {
+    const canvas = document.createElement('canvas');
+    const sampleW = Math.min(200, img.naturalWidth);
+    const sampleH = Math.min(200, img.naturalHeight);
+    canvas.width = sampleW;
+    canvas.height = sampleH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return 'solid-opaque';
+    ctx.drawImage(img, 0, 0, sampleW, sampleH);
+    const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+
+    // 1. Check for real alpha transparency
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] < 240) {
+        return 'transparent';
+      }
+    }
+
+    // 2. Check for fake checkerboard pattern (alternating neutral light squares along borders)
+    const getPixel = (x: number, y: number) => {
+      const idx = (y * sampleW + x) * 4;
+      return [data[idx], data[idx + 1], data[idx + 2]];
+    };
+
+    const isNeutralLight = (r: number, g: number, b: number) => {
+      return Math.abs(r - g) <= 15 && Math.abs(g - b) <= 15 && (r + g + b) / 3 >= 140;
+    };
+
+    let neutralCount = 0;
+    let minR = 255;
+    let maxR = 0;
+    const step = Math.max(1, Math.floor(sampleW / 30));
+
+    for (let x = 0; x < sampleW; x += step) {
+      const [r, g, b] = getPixel(x, 0);
+      if (isNeutralLight(r, g, b)) {
+        neutralCount++;
+        if (r < minR) minR = r;
+        if (r > maxR) maxR = r;
+      }
+    }
+
+    if (neutralCount > (sampleW / step) * 0.6 && maxR - minR >= 18) {
+      return 'fake-checkerboard';
+    }
+
+    return 'solid-opaque';
+  } catch {
+    return 'solid-opaque';
+  }
+}
+
+// Flood fill and composite background color for both real alpha and fake checkerboard/solid backgrounds
+function applyBackgroundColorToCanvas(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  targetHexColor: string,
+  replaceFakeCheckerboard: boolean,
+  tolerance: number = 30
+) {
+  let rTarget = 255;
+  let gTarget = 255;
+  let bTarget = 255;
+  const match = targetHexColor.match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
+  if (match) {
+    rTarget = parseInt(match[1], 16);
+    gTarget = parseInt(match[2], 16);
+    bTarget = parseInt(match[3], 16);
+  }
+
+  const imgData = ctx.getImageData(0, 0, width, height);
+  const data = imgData.data;
+  const totalPixels = width * height;
+
+  // 1. Check for real alpha transparency
+  let hasRealAlpha = false;
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] < 250) {
+      hasRealAlpha = true;
+      break;
+    }
+  }
+
+  if (hasRealAlpha) {
+    for (let i = 0; i < data.length; i += 4) {
+      const alpha = data[i + 3] / 255;
+      if (alpha < 1) {
+        data[i] = Math.round(data[i] * alpha + rTarget * (1 - alpha));
+        data[i + 1] = Math.round(data[i + 1] * alpha + gTarget * (1 - alpha));
+        data[i + 2] = Math.round(data[i + 2] * alpha + bTarget * (1 - alpha));
+        data[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return;
+  }
+
+  // 2. If no real alpha, but replaceFakeCheckerboard is enabled:
+  if (replaceFakeCheckerboard) {
+    const getRGB = (x: number, y: number) => {
+      const idx = (y * width + x) * 4;
+      return [data[idx], data[idx + 1], data[idx + 2]];
+    };
+
+    const isNeutralLight = (r: number, g: number, b: number) => {
+      return Math.abs(r - g) <= 22 && Math.abs(g - b) <= 22 && Math.abs(r - b) <= 22 && (r + g + b) / 3 >= 120;
+    };
+
+    const borderSamples: [number, number, number][] = [];
+    const stepX = Math.max(1, Math.floor(width / 40));
+    const stepY = Math.max(1, Math.floor(height / 40));
+
+    for (let x = 0; x < width; x += stepX) {
+      borderSamples.push(getRGB(x, 0) as [number, number, number]);
+      borderSamples.push(getRGB(x, height - 1) as [number, number, number]);
+    }
+    for (let y = 0; y < height; y += stepY) {
+      borderSamples.push(getRGB(0, y) as [number, number, number]);
+      borderSamples.push(getRGB(width - 1, y) as [number, number, number]);
+    }
+
+    const neutralSamples = borderSamples.filter(([r, g, b]) => isNeutralLight(r, g, b));
+
+    if (neutralSamples.length > borderSamples.length * 0.35) {
+      neutralSamples.sort((a, b) => b[0] + b[1] + b[2] - (a[0] + a[1] + a[2]));
+      const color1 = neutralSamples[0];
+      const color2 = neutralSamples[neutralSamples.length - 1];
+
+      const matchesBg = (r: number, g: number, b: number) => {
+        const d1 = Math.max(Math.abs(r - color1[0]), Math.abs(g - color1[1]), Math.abs(b - color1[2]));
+        const d2 = Math.max(Math.abs(r - color2[0]), Math.abs(g - color2[1]), Math.abs(b - color2[2]));
+        return d1 <= tolerance || d2 <= tolerance;
+      };
+
+      const visited = new Uint8Array(totalPixels);
+      const queue = new Int32Array(totalPixels);
+      let head = 0;
+      let tail = 0;
+
+      // Seed from borders
+      for (let x = 0; x < width; x++) {
+        const idxTop = x;
+        const [rT, gT, bT] = getRGB(x, 0);
+        if (matchesBg(rT, gT, bT)) {
+          visited[idxTop] = 1;
+          queue[tail++] = idxTop;
+        }
+
+        const idxBottom = (height - 1) * width + x;
+        const [rB, gB, bB] = getRGB(x, height - 1);
+        if (matchesBg(rB, gB, bB)) {
+          visited[idxBottom] = 1;
+          queue[tail++] = idxBottom;
+        }
+      }
+
+      for (let y = 1; y < height - 1; y++) {
+        const idxLeft = y * width;
+        const [rL, gL, bL] = getRGB(0, y);
+        if (matchesBg(rL, gL, bL)) {
+          visited[idxLeft] = 1;
+          queue[tail++] = idxLeft;
+        }
+
+        const idxRight = y * width + (width - 1);
+        const [rR, gR, bR] = getRGB(width - 1, y);
+        if (matchesBg(rR, gR, bR)) {
+          visited[idxRight] = 1;
+          queue[tail++] = idxRight;
+        }
+      }
+
+      // BFS flood fill
+      while (head < tail) {
+        const curr = queue[head++];
+        const cx = curr % width;
+        const cy = Math.floor(curr / width);
+
+        const pIdx = curr * 4;
+        data[pIdx] = rTarget;
+        data[pIdx + 1] = gTarget;
+        data[pIdx + 2] = bTarget;
+
+        const n1 = cx > 0 ? curr - 1 : -1;
+        const n2 = cx < width - 1 ? curr + 1 : -1;
+        const n3 = cy > 0 ? curr - width : -1;
+        const n4 = cy < height - 1 ? curr + width : -1;
+
+        if (n1 !== -1 && !visited[n1]) {
+          const idx = n1 * 4;
+          if (matchesBg(data[idx], data[idx + 1], data[idx + 2])) {
+            visited[n1] = 1;
+            queue[tail++] = n1;
+          }
+        }
+        if (n2 !== -1 && !visited[n2]) {
+          const idx = n2 * 4;
+          if (matchesBg(data[idx], data[idx + 1], data[idx + 2])) {
+            visited[n2] = 1;
+            queue[tail++] = n2;
+          }
+        }
+        if (n3 !== -1 && !visited[n3]) {
+          const idx = n3 * 4;
+          if (matchesBg(data[idx], data[idx + 1], data[idx + 2])) {
+            visited[n3] = 1;
+            queue[tail++] = n3;
+          }
+        }
+        if (n4 !== -1 && !visited[n4]) {
+          const idx = n4 * 4;
+          if (matchesBg(data[idx], data[idx + 1], data[idx + 2])) {
+            visited[n4] = 1;
+            queue[tail++] = n4;
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+  }
+}
+
 export function ImageTools({ tool }: ImageToolsProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -54,6 +280,9 @@ export function ImageTools({ tool }: ImageToolsProps) {
 
   // Conversion / Background
   const [bgColor, setBgColor] = useState<string>('#ffffff');
+  const [replaceBgPattern, setReplaceBgPattern] = useState<boolean>(true);
+  const [bgTolerance, setBgTolerance] = useState<number>(30);
+  const [detectedBgType, setDetectedBgType] = useState<'transparent' | 'fake-checkerboard' | 'solid-opaque' | null>(null);
   const [metadata, setMetadata] = useState<Record<string, string | number>>({});
   const [pickedColor, setPickedColor] = useState<{ hex: string; rgb: string; hsl: string } | null>(null);
 
@@ -106,6 +335,13 @@ export function ImageTools({ tool }: ImageToolsProps) {
       // Default target size suggested as ~50% of original
       const fileKb = Math.round(file.size / 1024);
       setTargetKb(Math.max(20, Math.round(fileKb * 0.5)));
+
+      // Analyze background
+      const bgType = analyzeImageTransparency(img);
+      setDetectedBgType(bgType);
+      if (bgType === 'fake-checkerboard') {
+        setReplaceBgPattern(true);
+      }
 
       const rawExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
       setResultExtension(rawExt === 'jpeg' ? 'jpg' : rawExt);
@@ -279,26 +515,37 @@ export function ImageTools({ tool }: ImageToolsProps) {
             c.width = isRotated90or270 ? renderH : renderW;
             c.height = isRotated90or270 ? renderW : renderH;
 
-            if (mimeType === 'image/jpeg') {
-              cCtx.fillStyle = bgColor;
-              cCtx.fillRect(0, 0, c.width, c.height);
-            }
-
             cCtx.translate(c.width / 2, c.height / 2);
             cCtx.rotate((rotation * Math.PI) / 180);
             cCtx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
             cCtx.drawImage(img, -renderW / 2, -renderH / 2, renderW, renderH);
+
+            if (mimeType === 'image/jpeg' || replaceBgPattern) {
+              applyBackgroundColorToCanvas(
+                cCtx,
+                c.width,
+                c.height,
+                bgColor,
+                replaceBgPattern,
+                bgTolerance
+              );
+            }
           } else {
             c.width = renderW;
             c.height = renderH;
 
-            // Fill background with bgColor only for JPEG output (since JPEG has no alpha)
-            if (mimeType === 'image/jpeg') {
-              cCtx.fillStyle = bgColor;
-              cCtx.fillRect(0, 0, renderW, renderH);
-            }
-
             cCtx.drawImage(img, 0, 0, renderW, renderH);
+
+            if (mimeType === 'image/jpeg' || replaceBgPattern) {
+              applyBackgroundColorToCanvas(
+                cCtx,
+                renderW,
+                renderH,
+                bgColor,
+                replaceBgPattern,
+                bgTolerance
+              );
+            }
 
             // If output is PNG in compressor and quality < 90, quantize colors to shrink file size
             if (mimeType === 'image/png' && tool.slug === 'image-compressor' && (qValue ?? 1) < 0.9) {
@@ -913,22 +1160,109 @@ export function ImageTools({ tool }: ImageToolsProps) {
               </div>
             )}
 
-            {/* Background color picker for transparent conversion */}
+            {/* Background color picker for transparent / background replacement */}
             {(tool.slug === 'png-to-jpg' ||
               tool.slug === 'webp-to-jpg' ||
               (tool.slug === 'image-compressor' && compressFormat === 'jpeg') ||
               (tool.slug === 'image-resizer' && resizerFormat === 'jpeg')) && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-                <label style={{ fontSize: 13, fontWeight: 600 }}>Background Color for Transparent Areas:</label>
-                <input
-                  type="color"
-                  value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value)}
-                  style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', cursor: 'pointer', border: 'none' }}
-                />
-                <span style={{ fontSize: 13, color: 'var(--color-text-secondary)', fontFamily: 'monospace' }}>
-                  {bgColor}
-                </span>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 12,
+                  padding: '16px 20px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--color-bg-alt)',
+                  border: '1px solid var(--color-border)',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <label style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-text)' }}>
+                      Background Color:
+                    </label>
+                    <input
+                      type="color"
+                      value={bgColor}
+                      onChange={(e) => setBgColor(e.target.value)}
+                      style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', cursor: 'pointer', border: 'none' }}
+                    />
+                    <input
+                      type="text"
+                      value={bgColor}
+                      onChange={(e) => setBgColor(e.target.value)}
+                      className="input"
+                      style={{ width: 90, fontFamily: 'var(--font-mono)', fontSize: 13, padding: '4px 8px' }}
+                    />
+                  </div>
+
+                  {detectedBgType === 'fake-checkerboard' && (
+                    <span
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: 'rgba(234, 88, 12, 0.12)',
+                        border: '1px solid rgba(234, 88, 12, 0.3)',
+                        color: 'var(--color-accent-text, #C2410C)',
+                        fontSize: 12,
+                        fontWeight: 600,
+                      }}
+                    >
+                      Checkerboard Pattern Detected
+                    </span>
+                  )}
+
+                  {detectedBgType === 'transparent' && (
+                    <span
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: 'rgba(22, 163, 74, 0.12)',
+                        border: '1px solid rgba(22, 163, 74, 0.3)',
+                        color: 'var(--color-success)',
+                        fontSize: 12,
+                        fontWeight: 600,
+                      }}
+                    >
+                      Transparent Alpha Detected
+                    </span>
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 12,
+                    borderTop: '1px solid var(--color-border)',
+                    paddingTop: 10,
+                  }}
+                >
+                  <label className="checkbox-wrapper" style={{ fontSize: 13, cursor: 'pointer', fontWeight: 600 }}>
+                    <input
+                      type="checkbox"
+                      checked={replaceBgPattern}
+                      onChange={(e) => setReplaceBgPattern(e.target.checked)}
+                    />
+                    <span>Replace Fake Checkerboard / Solid Background with Selected Color</span>
+                  </label>
+
+                  {replaceBgPattern && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>Tolerance: {bgTolerance}</span>
+                      <input
+                        type="range"
+                        min="10"
+                        max="80"
+                        value={bgTolerance}
+                        onChange={(e) => setBgTolerance(Number(e.target.value))}
+                        style={{ width: 90, accentColor: 'var(--color-accent)' }}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
