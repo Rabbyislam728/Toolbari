@@ -8,6 +8,14 @@ interface ImageToolsProps {
   tool: ToolDefinition;
 }
 
+function formatBytes(bytes: number): string {
+  if (!bytes || bytes <= 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)} ${sizes[i]}`;
+}
+
 export function ImageTools({ tool }: ImageToolsProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -15,24 +23,41 @@ export function ImageTools({ tool }: ImageToolsProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Tool specific states
-  const [quality, setQuality] = useState<number>(80);
+  // Dimensions
   const [width, setWidth] = useState<number>(0);
   const [height, setHeight] = useState<number>(0);
   const [origWidth, setOrigWidth] = useState<number>(0);
   const [origHeight, setOrigHeight] = useState<number>(0);
   const [keepAspect, setKeepAspect] = useState<boolean>(true);
   const [scalePercent, setScalePercent] = useState<number>(100);
+
+  // Result metadata
+  const [resultSize, setResultSize] = useState<number>(0);
+  const [resultDimensions, setResultDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [resultExtension, setResultExtension] = useState<string>('jpg');
+
+  // Compressor specific states
+  const [compressMode, setCompressMode] = useState<'quality' | 'target'>('quality');
+  const [quality, setQuality] = useState<number>(75);
+  const [targetKb, setTargetKb] = useState<number>(200);
+  const [compressFormat, setCompressFormat] = useState<'auto' | 'jpeg' | 'webp' | 'png'>('auto');
+  const [maxDimension, setMaxDimension] = useState<number | 'original'>('original');
+
+  // Resizer specific states
+  const [resizerFormat, setResizerFormat] = useState<'same' | 'jpeg' | 'png' | 'webp'>('same');
+  const [resizerQuality, setResizerQuality] = useState<number>(85);
+
+  // Rotator specific states
   const [rotation, setRotation] = useState<number>(0);
   const [flipH, setFlipH] = useState<boolean>(false);
   const [flipV, setFlipV] = useState<boolean>(false);
-  const [resultSize, setResultSize] = useState<number>(0);
+
+  // Conversion / Background
   const [bgColor, setBgColor] = useState<string>('#ffffff');
   const [metadata, setMetadata] = useState<Record<string, string | number>>({});
   const [pickedColor, setPickedColor] = useState<{ hex: string; rgb: string; hsl: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Clean up object URLs on unmount or file change
   useEffect(() => {
@@ -65,6 +90,7 @@ export function ImageTools({ tool }: ImageToolsProps) {
     setSelectedFile(file);
     setResultUrl(null);
     setResultSize(0);
+    setResultDimensions(null);
 
     const url = URL.createObjectURL(file);
     setPreviewUrl(url);
@@ -77,10 +103,17 @@ export function ImageTools({ tool }: ImageToolsProps) {
       setHeight(img.naturalHeight);
       setScalePercent(100);
 
+      // Default target size suggested as ~50% of original
+      const fileKb = Math.round(file.size / 1024);
+      setTargetKb(Math.max(20, Math.round(fileKb * 0.5)));
+
+      const rawExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+      setResultExtension(rawExt === 'jpeg' ? 'jpg' : rawExt);
+
       // Extract metadata
       setMetadata({
         'File Name': file.name,
-        'File Size': `${(file.size / 1024).toFixed(1)} KB`,
+        'File Size': formatBytes(file.size),
         'MIME Type': file.type,
         'Dimensions': `${img.naturalWidth} × ${img.naturalHeight} px`,
         'Aspect Ratio': `${(img.naturalWidth / img.naturalHeight).toFixed(2)}:1`,
@@ -88,6 +121,38 @@ export function ImageTools({ tool }: ImageToolsProps) {
       });
     };
     img.src = url;
+  };
+
+  const handleWidthChange = (val: number) => {
+    setWidth(val);
+    if (keepAspect && origWidth > 0) {
+      const calculatedH = Math.max(1, Math.round(val * (origHeight / origWidth)));
+      setHeight(calculatedH);
+      setScalePercent(Math.round((val / origWidth) * 100));
+    }
+  };
+
+  const handleHeightChange = (val: number) => {
+    setHeight(val);
+    if (keepAspect && origHeight > 0) {
+      const calculatedW = Math.max(1, Math.round(val * (origWidth / origHeight)));
+      setWidth(calculatedW);
+      setScalePercent(Math.round((calculatedW / origWidth) * 100));
+    }
+  };
+
+  const handleScaleChange = (percent: number) => {
+    setScalePercent(percent);
+    setWidth(Math.max(1, Math.round((origWidth * percent) / 100)));
+    setHeight(Math.max(1, Math.round((origHeight * percent) / 100)));
+  };
+
+  const applyDimensionPreset = (targetW: number, targetH: number) => {
+    setWidth(targetW);
+    setHeight(targetH);
+    if (origWidth > 0) {
+      setScalePercent(Math.round((targetW / origWidth) * 100));
+    }
   };
 
   // Convert or Process image using HTML5 Canvas
@@ -105,77 +170,213 @@ export function ImageTools({ tool }: ImageToolsProps) {
         img.src = previewUrl;
       });
 
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Could not initialize canvas context.');
-
-      // Determine dimensions
+      // 1. Calculate Target Dimensions
       let targetW = width || img.naturalWidth;
       let targetH = height || img.naturalHeight;
 
-      if (tool.slug === 'image-rotator') {
-        const isRotated90or270 = Math.abs(rotation % 180) === 90;
-        canvas.width = isRotated90or270 ? targetH : targetW;
-        canvas.height = isRotated90or270 ? targetW : targetH;
-
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        ctx.rotate((rotation * Math.PI) / 180);
-        ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
-        ctx.drawImage(img, -targetW / 2, -targetH / 2, targetW, targetH);
-      } else {
-        canvas.width = targetW;
-        canvas.height = targetH;
-
-        // If target output is JPG or user selected custom background color
-        if (
-          tool.slug === 'png-to-jpg' ||
-          tool.slug === 'webp-to-jpg' ||
-          tool.slug === 'image-compressor'
-        ) {
-          ctx.fillStyle = bgColor;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (tool.slug === 'image-compressor') {
+        targetW = img.naturalWidth;
+        targetH = img.naturalHeight;
+        if (maxDimension !== 'original') {
+          const maxDim = Number(maxDimension);
+          if (img.naturalWidth > maxDim || img.naturalHeight > maxDim) {
+            if (img.naturalWidth >= img.naturalHeight) {
+              targetW = maxDim;
+              targetH = Math.max(1, Math.round(img.naturalHeight * (maxDim / img.naturalWidth)));
+            } else {
+              targetH = maxDim;
+              targetW = Math.max(1, Math.round(img.naturalWidth * (maxDim / img.naturalHeight)));
+            }
+          }
         }
-
-        ctx.drawImage(img, 0, 0, targetW, targetH);
+      } else if (tool.slug === 'image-resizer') {
+        targetW = Math.max(1, width || img.naturalWidth);
+        targetH = Math.max(1, height || img.naturalHeight);
       }
 
-      // Determine output MIME type
+      // 2. Determine Output MIME type and Extension
       let mimeType = 'image/jpeg';
       let extension = 'jpg';
 
-      if (tool.slug === 'jpg-to-png' || tool.slug === 'webp-to-png') {
+      if (tool.slug === 'image-compressor') {
+        if (compressFormat === 'auto') {
+          // If PNG, use WebP to preserve transparency while allowing true lossy compression
+          if (selectedFile.type === 'image/png') {
+            mimeType = 'image/webp';
+            extension = 'webp';
+          } else if (selectedFile.type === 'image/webp') {
+            mimeType = 'image/webp';
+            extension = 'webp';
+          } else {
+            mimeType = 'image/jpeg';
+            extension = 'jpg';
+          }
+        } else if (compressFormat === 'webp') {
+          mimeType = 'image/webp';
+          extension = 'webp';
+        } else if (compressFormat === 'png') {
+          mimeType = 'image/png';
+          extension = 'png';
+        } else {
+          mimeType = 'image/jpeg';
+          extension = 'jpg';
+        }
+      } else if (tool.slug === 'image-resizer') {
+        if (resizerFormat === 'same') {
+          if (selectedFile.type === 'image/png') {
+            mimeType = 'image/png';
+            extension = 'png';
+          } else if (selectedFile.type === 'image/webp') {
+            mimeType = 'image/webp';
+            extension = 'webp';
+          } else {
+            mimeType = 'image/jpeg';
+            extension = 'jpg';
+          }
+        } else if (resizerFormat === 'png') {
+          mimeType = 'image/png';
+          extension = 'png';
+        } else if (resizerFormat === 'webp') {
+          mimeType = 'image/webp';
+          extension = 'webp';
+        } else {
+          mimeType = 'image/jpeg';
+          extension = 'jpg';
+        }
+      } else if (tool.slug === 'jpg-to-png' || tool.slug === 'webp-to-png') {
         mimeType = 'image/png';
         extension = 'png';
-      } else if (
-        tool.slug === 'jpg-to-webp' ||
-        tool.slug === 'png-to-webp'
-      ) {
+      } else if (tool.slug === 'jpg-to-webp' || tool.slug === 'png-to-webp') {
         mimeType = 'image/webp';
         extension = 'webp';
-      } else if (selectedFile.type === 'image/png' && tool.slug !== 'png-to-jpg') {
+      } else if (tool.slug === 'png-to-jpg' || tool.slug === 'webp-to-jpg') {
+        mimeType = 'image/jpeg';
+        extension = 'jpg';
+      } else if (selectedFile.type === 'image/png') {
         mimeType = 'image/png';
         extension = 'png';
-      } else if (selectedFile.type === 'image/webp' && tool.slug !== 'webp-to-jpg') {
+      } else if (selectedFile.type === 'image/webp') {
         mimeType = 'image/webp';
         extension = 'webp';
       }
 
-      const q = quality / 100;
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) {
-            setError('Image generation failed.');
-            setIsProcessing(false);
-            return;
+      // Helper to render canvas to Blob
+      const renderBlob = (
+        renderW: number,
+        renderH: number,
+        qValue?: number
+      ): Promise<Blob | null> => {
+        return new Promise((resolve) => {
+          const c = document.createElement('canvas');
+          const cCtx = c.getContext('2d');
+          if (!cCtx) return resolve(null);
+
+          cCtx.imageSmoothingEnabled = true;
+          cCtx.imageSmoothingQuality = 'high';
+
+          if (tool.slug === 'image-rotator') {
+            const isRotated90or270 = Math.abs(rotation % 180) === 90;
+            c.width = isRotated90or270 ? renderH : renderW;
+            c.height = isRotated90or270 ? renderW : renderH;
+
+            cCtx.translate(c.width / 2, c.height / 2);
+            cCtx.rotate((rotation * Math.PI) / 180);
+            cCtx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+            cCtx.drawImage(img, -renderW / 2, -renderH / 2, renderW, renderH);
+          } else {
+            c.width = renderW;
+            c.height = renderH;
+
+            // Fill background with bgColor only for JPEG output (since JPEG has no alpha)
+            if (mimeType === 'image/jpeg') {
+              cCtx.fillStyle = bgColor;
+              cCtx.fillRect(0, 0, renderW, renderH);
+            }
+
+            cCtx.drawImage(img, 0, 0, renderW, renderH);
+
+            // If output is PNG in compressor and quality < 90, quantize colors to shrink file size
+            if (mimeType === 'image/png' && tool.slug === 'image-compressor' && (qValue ?? 1) < 0.9) {
+              try {
+                const imgData = cCtx.getImageData(0, 0, renderW, renderH);
+                const data = imgData.data;
+                const step = Math.max(2, Math.round((1 - (qValue ?? 0.75)) * 16));
+                for (let i = 0; i < data.length; i += 4) {
+                  data[i] = Math.round(data[i] / step) * step;
+                  data[i + 1] = Math.round(data[i + 1] / step) * step;
+                  data[i + 2] = Math.round(data[i + 2] / step) * step;
+                }
+                cCtx.putImageData(imgData, 0, 0);
+              } catch (_) {
+                // Ignore if security restriction
+              }
+            }
           }
-          const resUrl = URL.createObjectURL(blob);
-          setResultUrl(resUrl);
-          setResultSize(blob.size);
-          setIsProcessing(false);
-        },
-        mimeType,
-        mimeType === 'image/png' ? undefined : q
-      );
+
+          c.toBlob((b) => resolve(b), mimeType, mimeType === 'image/png' ? undefined : qValue);
+        });
+      };
+
+      // 3. Process Execution
+      let finalBlob: Blob | null = null;
+      let finalW = targetW;
+      let finalH = targetH;
+
+      if (tool.slug === 'image-compressor' && compressMode === 'target' && targetKb > 0) {
+        // Target file size binary search
+        const targetBytes = targetKb * 1024;
+        let lowQ = 0.05;
+        let highQ = 0.95;
+        let currW = targetW;
+        let currH = targetH;
+
+        for (let iter = 0; iter < 6; iter++) {
+          const midQ = (lowQ + highQ) / 2;
+          const candidate = await renderBlob(currW, currH, midQ);
+          if (!candidate) break;
+          finalBlob = candidate;
+          if (candidate.size > targetBytes) {
+            highQ = midQ;
+          } else {
+            lowQ = midQ;
+          }
+        }
+
+        // If at lowest quality it's still bigger than target, downscale dimensions slightly
+        let downscaleIter = 0;
+        while (finalBlob && finalBlob.size > targetBytes && currW > 240 && currH > 240 && downscaleIter < 5) {
+          currW = Math.max(1, Math.round(currW * 0.82));
+          currH = Math.max(1, Math.round(currH * 0.82));
+          const scaledCandidate = await renderBlob(currW, currH, 0.4);
+          if (scaledCandidate) {
+            finalBlob = scaledCandidate;
+            finalW = currW;
+            finalH = currH;
+          }
+          downscaleIter++;
+        }
+      } else {
+        // Quality Mode or standard resize / convert
+        const qParam =
+          tool.slug === 'image-compressor'
+            ? quality / 100
+            : tool.slug === 'image-resizer'
+            ? resizerQuality / 100
+            : 0.85;
+
+        finalBlob = await renderBlob(targetW, targetH, qParam);
+      }
+
+      if (!finalBlob) {
+        throw new Error('Image generation failed.');
+      }
+
+      const resUrl = URL.createObjectURL(finalBlob);
+      setResultUrl(resUrl);
+      setResultSize(finalBlob.size);
+      setResultDimensions({ width: finalW, height: finalH });
+      setResultExtension(extension);
+      setIsProcessing(false);
     } catch (err: any) {
       setError(err?.message || 'An error occurred while processing the image.');
       setIsProcessing(false);
@@ -210,7 +411,6 @@ export function ImageTools({ tool }: ImageToolsProps) {
     const hex = `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
     const rgb = `rgb(${r}, ${g}, ${b})`;
 
-    // Convert to HSL
     const rNorm = r / 255;
     const gNorm = g / 255;
     const bNorm = b / 255;
@@ -233,31 +433,12 @@ export function ImageTools({ tool }: ImageToolsProps) {
     setPickedColor({ hex, rgb, hsl });
   };
 
-  const handleWidthChange = (val: number) => {
-    setWidth(val);
-    if (keepAspect && origWidth > 0) {
-      setHeight(Math.round(val * (origHeight / origWidth)));
-    }
-  };
-
-  const handleHeightChange = (val: number) => {
-    setHeight(val);
-    if (keepAspect && origHeight > 0) {
-      setWidth(Math.round(val * (origWidth / origHeight)));
-    }
-  };
-
-  const handleScaleChange = (percent: number) => {
-    setScalePercent(percent);
-    setWidth(Math.round((origWidth * percent) / 100));
-    setHeight(Math.round((origHeight * percent) / 100));
-  };
-
   const resetAll = () => {
     setSelectedFile(null);
     setPreviewUrl(null);
     setResultUrl(null);
     setResultSize(0);
+    setResultDimensions(null);
     setError(null);
     setRotation(0);
     setFlipH(false);
@@ -269,15 +450,21 @@ export function ImageTools({ tool }: ImageToolsProps) {
   const getSavings = () => {
     if (!selectedFile || resultSize === 0) return null;
     const diff = selectedFile.size - resultSize;
-    const percent = Math.round((diff / selectedFile.size) * 100);
+    const percent = Math.round((Math.abs(diff) / selectedFile.size) * 100);
     return {
-      bytes: diff,
+      bytes: Math.abs(diff),
       percent,
       isReduction: diff > 0,
+      diff,
     };
   };
 
   const savings = getSavings();
+
+  const getCleanBaseName = () => {
+    if (!selectedFile) return 'image';
+    return selectedFile.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -364,12 +551,12 @@ export function ImageTools({ tool }: ImageToolsProps) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           {/* Top Bar Actions */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>
                 {selectedFile.name}
               </span>
               <span className="badge" style={{ backgroundColor: 'var(--color-bg-alt)' }}>
-                {(selectedFile.size / 1024).toFixed(1)} KB
+                {formatBytes(selectedFile.size)}
               </span>
               <span className="badge" style={{ backgroundColor: 'var(--color-bg-alt)' }}>
                 {origWidth} × {origHeight} px
@@ -394,75 +581,278 @@ export function ImageTools({ tool }: ImageToolsProps) {
           >
             {/* Image Compressor Controls */}
             {tool.slug === 'image-compressor' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <label style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>
-                    Compression Quality: {quality}%
-                  </label>
-                  <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
-                    {quality > 85 ? 'High Quality (Larger size)' : quality > 60 ? 'Balanced' : 'High Compression (Smaller size)'}
-                  </span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                {/* Mode Selector */}
+                <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid var(--color-border)', paddingBottom: 12 }}>
+                  <button
+                    onClick={() => setCompressMode('quality')}
+                    className={`btn ${compressMode === 'quality' ? 'btn-primary' : 'btn-secondary'}`}
+                    style={{ fontSize: 13, padding: '6px 14px' }}
+                  >
+                    Quality Slider Mode
+                  </button>
+                  <button
+                    onClick={() => setCompressMode('target')}
+                    className={`btn ${compressMode === 'target' ? 'btn-primary' : 'btn-secondary'}`}
+                    style={{ fontSize: 13, padding: '6px 14px' }}
+                  >
+                    Target File Size Mode (KB)
+                  </button>
                 </div>
-                <input
-                  type="range"
-                  min="10"
-                  max="100"
-                  value={quality}
-                  onChange={(e) => setQuality(Number(e.target.value))}
-                  style={{ width: '100%', accentColor: 'var(--color-accent)' }}
-                />
+
+                {compressMode === 'quality' ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <label style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>
+                        Compression Quality: {quality}%
+                      </label>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        {[
+                          { label: 'Max (40%)', val: 40 },
+                          { label: 'Balanced (70%)', val: 70 },
+                          { label: 'High (85%)', val: 85 },
+                        ].map((p) => (
+                          <button
+                            key={p.val}
+                            onClick={() => setQuality(p.val)}
+                            className="btn btn-secondary"
+                            style={{
+                              fontSize: 11,
+                              padding: '2px 8px',
+                              borderColor: quality === p.val ? 'var(--color-accent)' : undefined,
+                            }}
+                          >
+                            {p.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <input
+                      type="range"
+                      min="5"
+                      max="95"
+                      value={quality}
+                      onChange={(e) => setQuality(Number(e.target.value))}
+                      style={{ width: '100%', accentColor: 'var(--color-accent)' }}
+                    />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--color-text-secondary)' }}>
+                      <span>Smallest File Size (High Compression)</span>
+                      <span>Best Visual Quality</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <label style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>
+                        Target File Size (KB):
+                      </label>
+                      <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                        Original: {formatBytes(selectedFile.size)}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <input
+                          type="number"
+                          min="10"
+                          max={Math.max(50, Math.round(selectedFile.size / 1024))}
+                          value={targetKb}
+                          onChange={(e) => setTargetKb(Math.max(5, Number(e.target.value)))}
+                          className="input"
+                          style={{ width: 130 }}
+                        />
+                        <span style={{ fontSize: 13, fontWeight: 600 }}>KB</span>
+                      </div>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                        {[50, 100, 200, 500].map((kb) => (
+                          <button
+                            key={kb}
+                            onClick={() => setTargetKb(kb)}
+                            className="btn btn-secondary"
+                            style={{
+                              fontSize: 11,
+                              padding: '4px 10px',
+                              borderColor: targetKb === kb ? 'var(--color-accent)' : undefined,
+                            }}
+                          >
+                            {kb} KB
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Output Format and Max Dimensions Row */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, paddingTop: 8 }}>
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
+                      Output Format:
+                    </label>
+                    <select
+                      value={compressFormat}
+                      onChange={(e) => setCompressFormat(e.target.value as any)}
+                      className="input"
+                      style={{ width: '100%' }}
+                    >
+                      <option value="auto">Auto (Smart Compress: WebP / JPG)</option>
+                      <option value="jpeg">JPG (Universal format)</option>
+                      <option value="webp">WebP (Smallest file, transparency preserved)</option>
+                      <option value="png">PNG (Lossless / Color optimized)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
+                      Max Resolution Scaling:
+                    </label>
+                    <select
+                      value={maxDimension}
+                      onChange={(e) => setMaxDimension(e.target.value === 'original' ? 'original' : Number(e.target.value))}
+                      className="input"
+                      style={{ width: '100%' }}
+                    >
+                      <option value="original">Original ({origWidth} × {origHeight})</option>
+                      <option value="1920">Full HD (Max 1920px)</option>
+                      <option value="1280">HD (Max 1280px)</option>
+                      <option value="1024">Web (Max 1024px)</option>
+                      <option value="800">Compact (Max 800px)</option>
+                    </select>
+                  </div>
+                </div>
               </div>
             )}
 
             {/* Image Resizer Controls */}
             {tool.slug === 'image-resizer' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  {[25, 50, 75, 100, 150, 200].map((p) => (
-                    <button
-                      key={p}
-                      onClick={() => handleScaleChange(p)}
-                      className={`btn ${scalePercent === p ? 'btn-primary' : 'btn-secondary'}`}
-                      style={{ padding: '4px 10px', fontSize: 12, borderRadius: 'var(--radius-sm)' }}
-                    >
-                      {p}%
-                    </button>
-                  ))}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                {/* Scale Percent Presets */}
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 8 }}>
+                    Quick Scale Presets:
+                  </label>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {[25, 50, 75, 100, 150, 200, 300].map((p) => (
+                      <button
+                        key={p}
+                        onClick={() => handleScaleChange(p)}
+                        className={`btn ${scalePercent === p ? 'btn-primary' : 'btn-secondary'}`}
+                        style={{ padding: '5px 12px', fontSize: 12, borderRadius: 'var(--radius-sm)' }}
+                      >
+                        {p}%
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
+                {/* Common Dimension Presets */}
+                <div>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 8 }}>
+                    Standard Dimension Presets:
+                  </label>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {[
+                      { label: 'Full HD (1920×1080)', w: 1920, h: 1080 },
+                      { label: 'HD (1280×720)', w: 1280, h: 720 },
+                      { label: 'Square (1080×1080)', w: 1080, h: 1080 },
+                      { label: 'Web (800×600)', w: 800, h: 600 },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        onClick={() => applyDimensionPreset(preset.w, preset.h)}
+                        className="btn btn-secondary"
+                        style={{
+                          padding: '4px 10px',
+                          fontSize: 11,
+                          borderColor: width === preset.w && height === preset.h ? 'var(--color-accent)' : undefined,
+                        }}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Custom Width and Height Inputs */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16 }}>
                   <div>
                     <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
-                      Width (px)
+                      Target Width (px)
                     </label>
                     <input
                       type="number"
+                      min="1"
                       value={width}
-                      onChange={(e) => handleWidthChange(Number(e.target.value))}
+                      onChange={(e) => handleWidthChange(Math.max(1, Number(e.target.value)))}
                       className="input"
                     />
                   </div>
                   <div>
                     <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
-                      Height (px)
+                      Target Height (px)
                     </label>
                     <input
                       type="number"
+                      min="1"
                       value={height}
-                      onChange={(e) => handleHeightChange(Number(e.target.value))}
+                      onChange={(e) => handleHeightChange(Math.max(1, Number(e.target.value)))}
                       className="input"
                     />
                   </div>
                 </div>
 
-                <label className="checkbox-wrapper" style={{ fontSize: 13 }}>
-                  <input
-                    type="checkbox"
-                    checked={keepAspect}
-                    onChange={(e) => setKeepAspect(e.target.checked)}
-                  />
-                  <span>Lock Aspect Ratio</span>
-                </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                  <label className="checkbox-wrapper" style={{ fontSize: 13, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={keepAspect}
+                      onChange={(e) => setKeepAspect(e.target.checked)}
+                    />
+                    <span>Lock Aspect Ratio ({origWidth > 0 ? (origWidth / origHeight).toFixed(2) : '1'}:1)</span>
+                  </label>
+
+                  {origWidth > 0 && width > 0 && (
+                    <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', fontFamily: 'var(--font-mono)' }}>
+                      Scaling: {Math.round((width / origWidth) * 100)}% of original
+                    </span>
+                  )}
+                </div>
+
+                {/* Output Format & Quality Options in Resizer */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, paddingTop: 6 }}>
+                  <div>
+                    <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
+                      Output Format:
+                    </label>
+                    <select
+                      value={resizerFormat}
+                      onChange={(e) => setResizerFormat(e.target.value as any)}
+                      className="input"
+                      style={{ width: '100%' }}
+                    >
+                      <option value="same">Same as Input ({selectedFile.type.replace('image/', '').toUpperCase()})</option>
+                      <option value="jpeg">JPG (Smaller file size)</option>
+                      <option value="png">PNG (Lossless pixel clarity)</option>
+                      <option value="webp">WebP (Optimized)</option>
+                    </select>
+                  </div>
+
+                  {resizerFormat !== 'png' && (
+                    <div>
+                      <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
+                        Image Quality: {resizerQuality}%
+                      </label>
+                      <input
+                        type="range"
+                        min="20"
+                        max="100"
+                        value={resizerQuality}
+                        onChange={(e) => setResizerQuality(Number(e.target.value))}
+                        style={{ width: '100%', accentColor: 'var(--color-accent)', marginTop: 8 }}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -518,10 +908,10 @@ export function ImageTools({ tool }: ImageToolsProps) {
               </div>
             )}
 
-            {/* PNG/WebP to JPG background color */}
-            {(tool.slug === 'png-to-jpg' || tool.slug === 'webp-to-jpg') && (
+            {/* Background color picker for transparent conversion */}
+            {(tool.slug === 'png-to-jpg' || tool.slug === 'webp-to-jpg' || (tool.slug === 'image-compressor' && compressFormat === 'jpeg')) && (
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-                <label style={{ fontSize: 13, fontWeight: 600 }}>Background Color for Transparency:</label>
+                <label style={{ fontSize: 13, fontWeight: 600 }}>Background Color for Transparent Areas:</label>
                 <input
                   type="color"
                   value={bgColor}
@@ -608,8 +998,8 @@ export function ImageTools({ tool }: ImageToolsProps) {
             <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>Original Image</span>
-                <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
-                  {(selectedFile.size / 1024).toFixed(1)} KB
+                <span style={{ fontSize: 12, color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)' }}>
+                  {formatBytes(selectedFile.size)}
                 </span>
               </div>
               <div
@@ -638,24 +1028,32 @@ export function ImageTools({ tool }: ImageToolsProps) {
                   />
                 )}
               </div>
+              <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', display: 'flex', justifyContent: 'space-between' }}>
+                <span>Dimensions: {origWidth} × {origHeight} px</span>
+                <span>{selectedFile.type.replace('image/', '').toUpperCase()}</span>
+              </div>
             </div>
 
             {/* Result Preview & Download */}
             {resultUrl && (
               <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                   <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-success)' }}>
                     Processed Result
                   </span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 12, fontWeight: 600 }}>
-                      {(resultSize / 1024).toFixed(1)} KB
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
+                      {formatBytes(resultSize)}
                     </span>
-                    {savings && savings.isReduction && (
-                      <span className="badge" style={{ backgroundColor: 'rgba(22, 163, 74, 0.15)', color: 'var(--color-success)' }}>
-                        -{savings.percent}% Saved
+                    {savings && savings.isReduction ? (
+                      <span className="badge" style={{ backgroundColor: 'rgba(22, 163, 74, 0.15)', color: 'var(--color-success)', fontWeight: 700 }}>
+                        -{savings.percent}% Saved ({formatBytes(savings.bytes)})
                       </span>
-                    )}
+                    ) : savings && !savings.isReduction && savings.percent > 0 ? (
+                      <span className="badge" style={{ backgroundColor: 'rgba(234, 88, 12, 0.12)', color: 'var(--color-accent-text, #C2410C)', fontWeight: 600 }}>
+                        +{savings.percent}% ({formatBytes(savings.bytes)} larger)
+                      </span>
+                    ) : null}
                   </div>
                 </div>
 
@@ -681,10 +1079,38 @@ export function ImageTools({ tool }: ImageToolsProps) {
                   />
                 </div>
 
+                {/* Dimensions and Format Summary */}
+                <div
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 'var(--radius-sm)',
+                    backgroundColor: 'var(--color-bg-alt)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    fontSize: 12,
+                    fontFamily: 'var(--font-mono)',
+                    flexWrap: 'wrap',
+                    gap: 8,
+                  }}
+                >
+                  {resultDimensions && (
+                    <span>
+                      Dimensions: <strong>{resultDimensions.width} × {resultDimensions.height} px</strong>
+                      {origWidth > 0 && resultDimensions.width !== origWidth && (
+                        <span style={{ marginLeft: 6, color: 'var(--color-accent-text, #C2410C)' }}>
+                          ({Math.round((resultDimensions.width / origWidth) * 100)}%)
+                        </span>
+                      )}
+                    </span>
+                  )}
+                  <span>Format: <strong>{resultExtension.toUpperCase()}</strong></span>
+                </div>
+
                 <ResultPanel
                   downloadUrl={resultUrl}
-                  filename={`toolbari-${selectedFile.name.replace(/\.[^/.]+$/, '')}-output`}
-                  downloadLabel="Download Output Image"
+                  filename={`toolbari-${getCleanBaseName()}-${tool.slug === 'image-resizer' && resultDimensions ? `${resultDimensions.width}x${resultDimensions.height}` : 'output'}.${resultExtension}`}
+                  downloadLabel={`Download ${resultExtension.toUpperCase()} (${formatBytes(resultSize)})`}
                   style={{ marginTop: 8 }}
                 />
               </div>
