@@ -5,6 +5,7 @@ import { WorkbenchHero } from '@/components/workbench/WorkbenchHero';
 import { CommandPalette } from '@/components/workbench/CommandPalette';
 import { ToolBentoGrid } from '@/components/workbench/ToolBentoGrid';
 import { TrustDiagram } from '@/components/workbench/TrustDiagram';
+import { HomeSupportBanner } from '@/components/workbench/HomeSupportBanner';
 import { tools } from '@/config/tools';
 
 export function HomeClient() {
@@ -35,7 +36,10 @@ export function HomeClient() {
       {/* ─── 3. TRUST & ZERO-KNOWLEDGE ARCHITECTURE ─────────── */}
       <TrustDiagram />
 
-      {/* ─── 4. COMMAND PALETTE MODAL ───────────────────────── */}
+      {/* ─── 4. CREATOR & WORKBENCH SUPPORT ─────────────────── */}
+      <HomeSupportBanner />
+
+      {/* ─── 5. COMMAND PALETTE MODAL ───────────────────────── */}
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
