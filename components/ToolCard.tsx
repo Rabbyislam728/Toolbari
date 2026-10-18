@@ -25,23 +25,36 @@ export function ToolCard({ tool, compact = false }: ToolCardProps) {
       }}
     >
       {tool.isNew && (
-        <span className="badge badge-new" style={{ position: 'absolute', top: compact ? 12 : 16, right: compact ? 12 : 16 }}>
+        <span
+          className="badge"
+          style={{
+            position: 'absolute',
+            top: compact ? 12 : 16,
+            right: compact ? 12 : 16,
+            backgroundColor: 'var(--color-bg-alt)',
+            border: '1px solid var(--color-border)',
+            color: 'var(--color-text-secondary)',
+            fontSize: 11,
+            fontWeight: 600,
+          }}
+        >
           New
         </span>
       )}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{
-          width: compact ? 36 : 40,
-          height: compact ? 36 : 40,
-          borderRadius: 'var(--radius-md)',
-          backgroundColor: 'var(--color-accent-light)',
+          width: compact ? 34 : 38,
+          height: compact ? 34 : 38,
+          borderRadius: 'var(--radius-sm)',
+          backgroundColor: 'var(--color-bg-alt)',
+          border: '1px solid var(--color-border)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0,
-          color: 'var(--color-accent)',
+          color: 'var(--color-text)',
         }}>
-          <ToolIcon name={tool.icon} size={compact ? 18 : 20} />
+          <ToolIcon name={tool.icon} size={compact ? 16 : 18} />
         </div>
         {compact && (
           <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--color-text)' }}>

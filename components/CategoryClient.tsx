@@ -36,16 +36,18 @@ export function CategoryClient({ category, tools }: CategoryClientProps) {
       </nav>
 
       {/* Header Card - Centered & Modern */}
+      {/* Header Card - Centered & Modern */}
       <div
         className="card"
         style={{
-          padding: '44px 32px',
+          padding: '38px 28px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           textAlign: 'center',
           gap: 16,
-          background: 'linear-gradient(135deg, var(--color-bg-card) 0%, var(--color-bg-alt) 100%)',
+          backgroundColor: 'var(--color-bg-card)',
+          border: '1px solid var(--color-border)',
           maxWidth: 860,
           margin: '0 auto',
           width: '100%',
@@ -54,13 +56,13 @@ export function CategoryClient({ category, tools }: CategoryClientProps) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
           <div
             style={{
-              padding: '5px 12px',
+              padding: '4px 12px',
               borderRadius: '9999px',
-              backgroundColor: 'var(--color-accent-light)',
-              color: 'var(--color-accent)',
+              backgroundColor: 'var(--color-bg-alt)',
+              color: 'var(--color-text-secondary)',
               fontSize: 12,
-              fontWeight: 700,
-              border: '1px solid var(--color-accent-muted)',
+              fontWeight: 600,
+              border: '1px solid var(--color-border)',
               letterSpacing: '-0.01em',
             }}
           >

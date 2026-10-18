@@ -40,73 +40,48 @@ export function HomeClient() {
       {/* ─── HERO SECTION ─────────────────────────────────── */}
       <section
         style={{
-          paddingTop: '40px',
-          paddingBottom: '20px',
+          paddingTop: '36px',
+          paddingBottom: '16px',
           textAlign: 'center',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: 20,
+          gap: 18,
           position: 'relative',
         }}
       >
-        {/* Subtle Ambient Radial Lighting */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '-20px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: '600px',
-            height: '240px',
-            background: 'radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%)',
-            pointerEvents: 'none',
-            zIndex: 0,
-          }}
-        />
-
         <div
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            padding: '6px 14px',
+            padding: '5px 14px',
             borderRadius: '9999px',
             backgroundColor: 'var(--color-bg-card)',
-            color: 'var(--color-accent)',
+            color: 'var(--color-text-secondary)',
             fontSize: 13,
-            fontWeight: 600,
+            fontWeight: 500,
             border: '1px solid var(--color-border)',
             boxShadow: 'var(--shadow-sm)',
-            position: 'relative',
-            zIndex: 1,
           }}
         >
-          <span style={{ display: 'inline-block', width: 7, height: 7, borderRadius: '50%', backgroundColor: 'var(--color-success)' }} />
+          <span style={{ display: 'inline-block', width: 6, height: 6, borderRadius: '50%', backgroundColor: 'var(--color-success)' }} />
           100% In-Browser Execution &bull; Zero Server Uploads &bull; Free Forever
         </div>
 
         <h1
           style={{
-            fontSize: 'clamp(2.4rem, 5.5vw, 4rem)',
+            fontSize: 'clamp(2.4rem, 5.5vw, 3.8rem)',
             fontWeight: 800,
             letterSpacing: '-0.035em',
             lineHeight: 1.1,
             color: 'var(--color-text)',
             maxWidth: 860,
             margin: 0,
-            position: 'relative',
-            zIndex: 1,
           }}
         >
           Everyday Utilities.{' '}
-          <span
-            style={{
-              background: 'linear-gradient(135deg, var(--color-accent) 0%, #A855F7 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
+          <span style={{ color: 'var(--color-text-secondary)', fontWeight: 600 }}>
             Zero Hassle.
           </span>
         </h1>
@@ -406,16 +381,17 @@ export function HomeClient() {
       <section
         className="card"
         style={{
-          padding: '44px 32px',
-          background: 'linear-gradient(135deg, var(--color-bg-card) 0%, var(--color-bg-alt) 100%)',
-          borderRadius: 'var(--radius-xl)',
+          padding: '40px 32px',
+          backgroundColor: 'var(--color-bg-card)',
+          borderRadius: 'var(--radius-lg)',
+          border: '1px solid var(--color-border)',
           display: 'flex',
           flexDirection: 'column',
           gap: 32,
         }}
       >
         <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto' }}>
-          <h2 style={{ fontSize: 24, fontWeight: 800, margin: 0, color: 'var(--color-text)', letterSpacing: '-0.02em' }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, margin: 0, color: 'var(--color-text)', letterSpacing: '-0.02em' }}>
             Built for Privacy, Speed, and Zero Friction
           </h2>
           <p style={{ fontSize: 14, color: 'var(--color-text-secondary)', marginTop: 8, lineHeight: 1.6 }}>
@@ -433,22 +409,23 @@ export function HomeClient() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div
               style={{
-                width: 42,
-                height: 42,
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'rgba(99, 102, 241, 0.12)',
-                color: 'var(--color-accent)',
+                width: 38,
+                height: 38,
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'var(--color-bg-alt)',
+                border: '1px solid var(--color-border)',
+                color: 'var(--color-text)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
             </div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Client-Side Isolation</h3>
+            <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>Client-Side Isolation</h3>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: 0, lineHeight: 1.6 }}>
               All file parsing and transformations run exclusively in your browser memory. Data never leaves your personal device.
             </p>
@@ -457,21 +434,22 @@ export function HomeClient() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div
               style={{
-                width: 42,
-                height: 42,
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                color: 'var(--color-success)',
+                width: 38,
+                height: 38,
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'var(--color-bg-alt)',
+                border: '1px solid var(--color-border)',
+                color: 'var(--color-text)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
               </svg>
             </div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Hardware Accelerated</h3>
+            <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>Hardware Accelerated</h3>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: 0, lineHeight: 1.6 }}>
               Zero network upload delays. Conversions execute at native device speeds using modern Canvas and WebAssembly engines.
             </p>
@@ -480,21 +458,22 @@ export function HomeClient() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div
               style={{
-                width: 42,
-                height: 42,
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'rgba(168, 85, 247, 0.12)',
-                color: '#A855F7',
+                width: 38,
+                height: 38,
+                borderRadius: 'var(--radius-sm)',
+                backgroundColor: 'var(--color-bg-alt)',
+                border: '1px solid var(--color-border)',
+                color: 'var(--color-text)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
               </svg>
             </div>
-            <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Zero Paywalls or Signups</h3>
+            <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>Zero Paywalls or Signups</h3>
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)', margin: 0, lineHeight: 1.6 }}>
               No accounts, no email gates, no credit cards, and no watermarks. Open any utility and complete your task immediately.
             </p>

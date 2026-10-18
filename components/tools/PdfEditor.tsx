@@ -138,7 +138,7 @@ export function PdfEditor({ tool }: PdfEditorProps) {
   const [textColor, setTextColor] = useState<string>('#0f172a');
   const [textSize, setTextSize] = useState<number>(16);
   const [textBold, setTextBold] = useState<boolean>(false);
-  const [drawColor, setDrawColor] = useState<string>('#4f46e5');
+  const [drawColor, setDrawColor] = useState<string>('#2563eb');
   const [drawWidth, setDrawWidth] = useState<number>(3);
   const [stampText, setStampText] = useState<string>('APPROVED');
 
@@ -307,7 +307,7 @@ export function PdfEditor({ tool }: PdfEditorProps) {
           // If this image is currently selected, draw selection outline & resize handle
           if (selectedElement?.type === 'image' && selectedElement.id === img.id) {
             ctx.save();
-            ctx.strokeStyle = '#6366f1';
+            ctx.strokeStyle = '#2563eb';
             ctx.lineWidth = 2;
             ctx.setLineDash([6, 4]);
             ctx.strokeRect(
@@ -319,7 +319,7 @@ export function PdfEditor({ tool }: PdfEditorProps) {
 
             // Draw corner resize handle (bottom-right)
             ctx.setLineDash([]);
-            ctx.fillStyle = '#6366f1';
+            ctx.fillStyle = '#2563eb';
             const handleSize = 10;
             const hx = (img.x + img.width) * zoom - handleSize / 2;
             const hy = (img.y + img.height) * zoom - handleSize / 2;
@@ -368,7 +368,7 @@ export function PdfEditor({ tool }: PdfEditorProps) {
         // If selected, draw indicator box
         if (selectedElement?.type === 'text' && selectedElement.id === t.id) {
           const metrics = ctx.measureText(t.text);
-          ctx.strokeStyle = '#6366f1';
+          ctx.strokeStyle = '#2563eb';
           ctx.lineWidth = 1.5;
           ctx.setLineDash([4, 3]);
           ctx.strokeRect(
@@ -384,7 +384,7 @@ export function PdfEditor({ tool }: PdfEditorProps) {
     // 5. Temporary whiteout preview while dragging
     if (whiteoutStart && whiteoutCurrent) {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.strokeStyle = '#6366f1';
+      ctx.strokeStyle = '#2563eb';
       ctx.lineWidth = 1.5;
       const rectX = Math.min(whiteoutStart.x, whiteoutCurrent.x);
       const rectY = Math.min(whiteoutStart.y, whiteoutCurrent.y);
@@ -1367,8 +1367,8 @@ export function PdfEditor({ tool }: PdfEditorProps) {
                 justifyContent: 'center',
                 gap: 16,
                 flexWrap: 'wrap',
-                backgroundColor: 'rgba(99, 102, 241, 0.08)',
-                border: '1px solid rgba(99, 102, 241, 0.25)',
+                backgroundColor: 'var(--color-bg-card)',
+                border: '1px solid var(--color-border)',
               }}
             >
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-accent)' }}>
@@ -1446,8 +1446,8 @@ export function PdfEditor({ tool }: PdfEditorProps) {
                 justifyContent: 'center',
                 gap: 16,
                 flexWrap: 'wrap',
-                backgroundColor: 'rgba(99, 102, 241, 0.08)',
-                border: '1px solid rgba(99, 102, 241, 0.25)',
+                backgroundColor: 'var(--color-bg-card)',
+                border: '1px solid var(--color-border)',
               }}
             >
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--color-accent)' }}>
