@@ -18,7 +18,10 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
   const [isHovered, setIsHovered] = useState(false);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current || shouldReduceMotion) return;
+    if (!cardRef.current) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(hover: none), (pointer: coarse)').matches) {
+      return;
+    }
     const rect = cardRef.current.getBoundingClientRect();
     setMousePos({
       x: e.clientX - rect.left,
@@ -39,6 +42,7 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
     >
       <Link
         href={`/tools/${tool.slug}`}
+        className="tool-workbench-card-link"
         style={{ textDecoration: 'none', color: 'inherit', display: 'block', height: '100%' }}
       >
         <div
@@ -48,8 +52,9 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
           onMouseLeave={() => setIsHovered(false)}
           style={{
             position: 'relative',
-            backgroundColor: 'var(--color-bg-card)',
-            border: '1px solid var(--color-border)',
+            backgroundColor: isHovered ? 'var(--card-hover-bg)' : 'var(--color-bg-card)',
+            border: '1px solid',
+            borderColor: isHovered ? 'var(--card-hover-border)' : 'var(--color-border)',
             borderRadius: 'var(--radius-sm)',
             padding: isFeatured ? '24px' : '18px',
             height: '100%',
@@ -58,28 +63,50 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
             justifyContent: 'space-between',
             gap: '16px',
             overflow: 'hidden',
-            transition: 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease',
+            transition: shouldReduceMotion
+              ? 'none'
+              : 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
             transform: isHovered && !shouldReduceMotion ? 'translateY(-2px)' : 'none',
             boxShadow: isHovered ? 'var(--shadow-md)' : 'var(--shadow-sm)',
-            borderColor: isHovered ? 'var(--color-border-hover)' : 'var(--color-border)',
           }}
         >
-          {/* Spotlight Glow Border Overlay */}
-          {!shouldReduceMotion && (
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                pointerEvents: 'none',
-                opacity: isHovered ? 1 : 0,
-                transition: 'opacity 0.25s ease',
-                background: `radial-gradient(400px circle at ${mousePos.x}px ${mousePos.y}px, var(--color-accent-light), transparent 60%)`,
-              }}
-            />
-          )}
+          {/* 1. Spotlight Glow Fill Overlay */}
+          <div
+            className="tool-card-spotlight"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              pointerEvents: 'none',
+              borderRadius: 'inherit',
+              opacity: isHovered ? 1 : 0,
+              transition: shouldReduceMotion ? 'none' : 'opacity 0.2s ease',
+              background: `radial-gradient(var(--card-spotlight-radius) circle at ${mousePos.x}px ${mousePos.y}px, var(--card-spotlight-color), transparent 60%)`,
+              zIndex: 0,
+            }}
+          />
+
+          {/* 2. Cursor-Following 1px Border Highlight */}
+          <div
+            className="tool-card-border-glow"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              pointerEvents: 'none',
+              borderRadius: 'inherit',
+              padding: '1px',
+              background: `radial-gradient(var(--card-spotlight-radius) circle at ${mousePos.x}px ${mousePos.y}px, var(--card-border-glow-color), transparent 60%)`,
+              WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+              WebkitMaskComposite: 'xor',
+              mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+              maskComposite: 'exclude',
+              opacity: isHovered ? 1 : 0,
+              transition: shouldReduceMotion ? 'none' : 'opacity 0.2s ease',
+              zIndex: 2,
+            }}
+          />
 
           {/* Top Row: Meta Badge & Category Tag & Arrow */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', zIndex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', zIndex: 3 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span
                 style={{
@@ -135,7 +162,7 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
           </div>
 
           {/* Middle: Title & Description */}
-          <div style={{ zIndex: 1 }}>
+          <div style={{ zIndex: 3 }}>
             <h3
               style={{
                 fontFamily: isFeatured ? 'var(--font-display)' : 'inherit',
@@ -176,7 +203,7 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                zIndex: 1,
+                zIndex: 3,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -199,7 +226,7 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
               borderTop: '1px solid var(--color-border)',
               paddingTop: '10px',
               marginTop: '4px',
-              zIndex: 1,
+              zIndex: 3,
             }}
           >
             <span>OFFLINE_CAPABLE</span>
