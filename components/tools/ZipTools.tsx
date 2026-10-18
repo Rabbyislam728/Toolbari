@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import type { ToolDefinition } from '@/config/tools';
 import JSZip from 'jszip';
+import { ResultPanel } from '@/components/workbench/ResultPanel';
 
 interface ZipToolsProps {
   tool: ToolDefinition;
@@ -495,26 +496,12 @@ export function ZipTools({ tool }: ZipToolsProps) {
                     )}
                   </div>
 
-                  <a
-                    href={compressedZipUrl}
-                    download={archiveName.endsWith('.zip') ? archiveName : `${archiveName}.zip`}
-                    className="btn btn-primary"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '10px 28px',
-                      textDecoration: 'none',
-                      fontSize: 14,
-                    }}
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                      <polyline points="7 10 12 15 17 10" />
-                      <line x1="12" y1="15" x2="12" y2="3" />
-                    </svg>
-                    Download {archiveName}
-                  </a>
+                  <ResultPanel
+                    downloadUrl={compressedZipUrl}
+                    filename={archiveName.endsWith('.zip') ? archiveName : `${archiveName}.zip`}
+                    downloadLabel={`Download ${archiveName}`}
+                    style={{ marginTop: 8 }}
+                  />
                 </div>
               )}
 
@@ -723,27 +710,12 @@ export function ZipTools({ tool }: ZipToolsProps) {
 
               {/* Download Edited ZIP */}
               {editedZipUrl && (
-                <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
-                  <a
-                    href={editedZipUrl}
-                    download={`updated-${loadedZipName}`}
-                    className="btn btn-primary"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '10px 28px',
-                      textDecoration: 'none',
-                      fontSize: 14,
-                    }}
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                      <polyline points="7 10 12 15 17 10" />
-                      <line x1="12" y1="15" x2="12" y2="3" />
-                    </svg>
-                    Download Updated {loadedZipName}
-                  </a>
+                <div style={{ marginTop: 8 }}>
+                  <ResultPanel
+                    downloadUrl={editedZipUrl}
+                    filename={`updated-${loadedZipName}`}
+                    downloadLabel={`Download Updated ${loadedZipName}`}
+                  />
                 </div>
               )}
 

@@ -2,6 +2,8 @@
 
 import React, { useState, useRef } from 'react';
 import type { ToolDefinition } from '@/config/tools';
+import { ResultPanel } from '@/components/workbench/ResultPanel';
+import { SupportButton } from '@/components/workbench/SupportButton';
 
 interface SvgToolsProps {
   tool: ToolDefinition;
@@ -366,14 +368,11 @@ export function SvgTools({ tool }: SvgToolsProps) {
                     alt="Converted output"
                     style={{ maxWidth: 400, borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
                   />
-                  <a
-                    href={rasterUrl}
-                    download={`converted-${scale}x.${tool.slug === 'svg-to-jpg' ? 'jpg' : 'png'}`}
-                    className="btn btn-primary"
-                    style={{ alignSelf: 'flex-start', textDecoration: 'none' }}
-                  >
-                    Download Raster Image
-                  </a>
+                  <ResultPanel
+                    downloadUrl={rasterUrl}
+                    filename={`converted-${scale}x.${tool.slug === 'svg-to-jpg' ? 'jpg' : 'png'}`}
+                    downloadLabel="Download Raster Image"
+                  />
                 </div>
               )}
             </div>
@@ -382,7 +381,10 @@ export function SvgTools({ tool }: SvgToolsProps) {
           {/* Favicon Generator View */}
           {tool.slug === 'favicon-generator' && favicons.length > 0 && (
             <div className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 }}>
-              <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Generated Favicon Sizes</h3>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Generated Favicon Sizes</h3>
+                <SupportButton />
+              </div>
               <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'flex-end' }}>
                 {favicons.map((fav) => (
                   <div

@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import type { ToolDefinition } from '@/config/tools';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { ResultPanel } from '@/components/workbench/ResultPanel';
 
 interface PdfEditorProps {
   tool: ToolDefinition;
@@ -1700,26 +1701,12 @@ export function PdfEditor({ tool }: PdfEditorProps) {
             )}
 
             {downloadUrl && (
-              <a
-                href={downloadUrl}
-                download={`edited-${file.name}`}
-                className="btn btn-primary"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '12px 28px',
-                  textDecoration: 'none',
-                  fontSize: 14,
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                Download Edited PDF
-              </a>
+              <ResultPanel
+                downloadUrl={downloadUrl}
+                filename={`edited-${file.name}`}
+                downloadLabel="Download Edited PDF"
+                style={{ marginTop: 12 }}
+              />
             )}
           </div>
         </div>

@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import type { ToolDefinition } from '@/config/tools';
 import { PDFDocument } from 'pdf-lib';
+import { ResultPanel } from '@/components/workbench/ResultPanel';
 
 interface PdfCompressorProps {
   tool: ToolDefinition;
@@ -418,89 +419,63 @@ export function PdfCompressor({ tool }: PdfCompressorProps) {
 
           {/* Success / Result View */}
           {resultUrl && resultSize !== null && (
-            <div
-              style={{
-                backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                border: '1px solid rgba(16, 185, 129, 0.25)',
-                borderRadius: 'var(--radius-md)',
-                padding: '24px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 16,
-                textAlign: 'center',
-                marginTop: 8,
-              }}
-            >
-              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-success)' }}>
-                PDF Compressed Successfully!
-              </div>
-
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  gap: 24,
-                  flexWrap: 'wrap',
-                }}
-              >
-                <div>
-                  <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Before</div>
-                  <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-text)' }}>
-                    {originalSize ? formatBytes(originalSize) : '—'}
+            <ResultPanel
+              downloadUrl={resultUrl}
+              filename={`compressed-${file.name}`}
+              downloadLabel={`Download Compressed PDF (${formatBytes(resultSize)})`}
+              stats={
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-success)' }}>
+                    PDF Compressed Successfully
                   </div>
-                </div>
-
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
-
-                <div>
-                  <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>After</div>
-                  <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-success)' }}>
-                    {formatBytes(resultSize)}
-                  </div>
-                </div>
-
-                {percentSaved > 0 && (
                   <div
                     style={{
-                      padding: '6px 14px',
-                      borderRadius: '9999px',
-                      backgroundColor: 'var(--color-success)',
-                      color: '#FFFFFF',
-                      fontSize: 13,
-                      fontWeight: 700,
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      gap: 20,
+                      flexWrap: 'wrap',
                     }}
                   >
-                    -{percentSaved}% Reduced
-                  </div>
-                )}
-              </div>
+                    <div>
+                      <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)' }}>BEFORE</div>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-text)' }}>
+                        {originalSize ? formatBytes(originalSize) : '—'}
+                      </div>
+                    </div>
 
-              <a
-                href={resultUrl}
-                download={`compressed-${file.name}`}
-                className="btn btn-primary"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '12px 32px',
-                  textDecoration: 'none',
-                  fontSize: 14,
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                Download Compressed PDF ({formatBytes(resultSize)})
-              </a>
-            </div>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+
+                    <div>
+                      <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)' }}>AFTER</div>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-success)' }}>
+                        {formatBytes(resultSize)}
+                      </div>
+                    </div>
+
+                    {percentSaved > 0 && (
+                      <span
+                        style={{
+                          padding: '3px 8px',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'rgba(21, 128, 61, 0.1)',
+                          border: '1px solid rgba(21, 128, 61, 0.3)',
+                          color: 'var(--color-success)',
+                          fontSize: 12,
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 700,
+                        }}
+                      >
+                        -{percentSaved}% REDUCED
+                      </span>
+                    )}
+                  </div>
+                </div>
+              }
+            />
           )}
 
           {error && (
