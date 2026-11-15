@@ -4,11 +4,13 @@ import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Coffee, Heart, Sparkles, ExternalLink, ShieldCheck, Zap, ArrowUpRight } from 'lucide-react';
 import { SUPPORT_URL } from '@/config/site';
+import { tools } from '@/config/tools';
 
 export function HomeSupportBanner() {
   const shouldReduceMotion = useReducedMotion();
   const [isHovered, setIsHovered] = useState(false);
   const [activeTier, setActiveTier] = useState<number | null>(null);
+  const totalTools = tools.filter((t) => t.status === 'active').length;
 
   const fuelTiers = [
     { label: '1 Coffee', sub: 'Quick Boost', emoji: '☕', amount: '৳50 / $1' },
@@ -131,7 +133,7 @@ export function HomeSupportBanner() {
             position: 'relative',
             zIndex: 1,
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
             gap: 'clamp(28px, 4vw, 48px)',
             alignItems: 'center',
           }}
@@ -139,7 +141,7 @@ export function HomeSupportBanner() {
           {/* Left Column: Story & Vision */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '18px', maxWidth: '580px' }}>
             {/* Top Pill Badge */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span
                 style={{
                   display: 'inline-flex',
@@ -205,7 +207,7 @@ export function HomeSupportBanner() {
                 margin: 0,
               }}
             >
-              ToolBari is built with precision by <strong>SciZor</strong> — offering 71+ fast, private tools that run
+              ToolBari is built with precision by <strong>Tanvir Rafi</strong> — offering {totalTools}+ fast, private tools that run
               entirely inside your browser. No cookies, no paywalls, and no venture investors. If these tools save you
               time or headache, consider buying a cup of coffee to power serverless hosting and brand-new features.
             </p>
@@ -402,7 +404,7 @@ export function HomeSupportBanner() {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
                   <span style={{ fontSize: '13.5px', fontWeight: 700, lineHeight: 1.2 }}>
-                    Support SciZor on SupportKori
+                    Support Tanvir Rafi on SupportKori
                   </span>
                   <span style={{ fontSize: '10px', opacity: 0.85, fontWeight: 500, letterSpacing: '0.04em' }}>
                     FAST, EASY & SECURE CONTRIBUTION

@@ -55,7 +55,7 @@ export function QrCodeGenerator({ tool }: QrCodeGeneratorProps) {
   const [inputType, setInputType] = useState<InputType>('url');
 
   // Input states
-  const [urlInput, setUrlInput] = useState<string>('https://toolbari.com');
+  const [urlInput, setUrlInput] = useState<string>('https://toolbari.bond');
   const [wifiSsid, setWifiSsid] = useState<string>('');
   const [wifiPassword, setWifiPassword] = useState<string>('');
   const [wifiEncryption, setWifiEncryption] = useState<'WPA' | 'WEP' | 'nopass'>('WPA');
@@ -266,7 +266,7 @@ export function QrCodeGenerator({ tool }: QrCodeGeneratorProps) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
           gap: 24,
         }}
       >
@@ -705,7 +705,9 @@ export function QrCodeGenerator({ tool }: QrCodeGeneratorProps) {
                     alt="Generated QR Code"
                     style={{
                       width: Math.min(size, 320),
-                      height: Math.min(size, 320),
+                      height: 'auto',
+                      maxWidth: '100%',
+                      maxHeight: 320,
                       objectFit: 'contain',
                     }}
                   />

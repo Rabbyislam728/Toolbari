@@ -10,7 +10,7 @@ interface WorkbenchHeroProps {
   totalTools?: number;
 }
 
-export function WorkbenchHero({ onOpenCommandPalette, totalTools = 71 }: WorkbenchHeroProps) {
+export function WorkbenchHero({ onOpenCommandPalette, totalTools = 75 }: WorkbenchHeroProps) {
   const shouldReduceMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -246,7 +246,7 @@ export function WorkbenchHero({ onOpenCommandPalette, totalTools = 71 }: Workben
                   lineHeight: 1,
                 }}
               >
-                {toolCount}
+                {toolCount}+
               </div>
               <div
                 style={{
@@ -452,6 +452,9 @@ export function WorkbenchHero({ onOpenCommandPalette, totalTools = 71 }: Workben
                   backgroundColor: 'var(--color-bg)',
                   border: '1px solid var(--color-border)',
                   borderRadius: 'var(--radius-sm)',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                  minWidth: 0,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

@@ -644,7 +644,7 @@ export function DevTools({ tool }: DevToolsProps) {
         /* ─── COLOR DIFF CHECKER VIEW ────────────────────── */
         <div className="card" style={{ padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 24 }}>
           {/* Dual Color Selectors */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 20 }}>
             {/* Color A */}
             <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12, backgroundColor: 'var(--color-bg-alt)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

@@ -22,10 +22,16 @@ export function CategoryTabs({ selectedCategory, onSelectCategory }: CategoryTab
     return counts;
   }, []);
 
+  const hotCount = React.useMemo(() => {
+    return tools.filter((t) => t.status === 'active' && t.isHot === true).length;
+  }, []);
+
   const allTabs = [
-    { id: 'all', name: 'All Utilities', count: categoryCounts.all || 71 },
+    { id: 'all', name: 'All Utilities', count: categoryCounts.all || 80 },
+    { id: 'hot', name: 'Hot Tools', count: hotCount },
     { id: 'image', name: 'Image', count: categoryCounts.image || 0 },
     { id: 'pdf', name: 'PDF', count: categoryCounts.pdf || 0 },
+    { id: 'video-audio', name: 'Video & Audio', count: categoryCounts['video-audio'] || 0 },
     { id: 'svg-design', name: 'SVG & Design', count: categoryCounts['svg-design'] || 0 },
     { id: 'text', name: 'Text', count: categoryCounts.text || 0 },
     { id: 'developer', name: 'Developer', count: categoryCounts.developer || 0 },
@@ -45,6 +51,7 @@ export function CategoryTabs({ selectedCategory, onSelectCategory }: CategoryTab
         width: 'fit-content',
         maxWidth: '100%',
         scrollbarWidth: 'none',
+        WebkitOverflowScrolling: 'touch',
       }}
     >
       {allTabs.map((tab) => {

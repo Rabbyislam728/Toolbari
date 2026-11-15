@@ -36,6 +36,7 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className={`tool-workbench-card-wrapper ${isFeatured ? 'featured' : ''}`}
       style={{
         gridColumn: isFeatured ? 'span 2' : 'span 1',
       }}
@@ -107,7 +108,7 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
 
           {/* Top Row: Meta Badge & Category Tag & Arrow */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', zIndex: 3 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span
                 style={{
                   fontFamily: 'var(--font-mono)',
@@ -125,7 +126,21 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
                 {tool.category}
               </span>
 
-              {tool.isNew && (
+              {tool.isHot ? (
+                <span
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '9px',
+                    fontWeight: 700,
+                    color: 'var(--color-accent, #D9430F)',
+                    border: '1px solid var(--color-accent, #D9430F)',
+                    padding: '1px 5px',
+                    borderRadius: '2px',
+                  }}
+                >
+                  HOT
+                </span>
+              ) : tool.isNew ? (
                 <span
                   style={{
                     fontFamily: 'var(--font-mono)',
@@ -139,7 +154,7 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
                 >
                   NEW
                 </span>
-              )}
+              ) : null}
             </div>
 
             {/* Slide-in Arrow on Hover */}
@@ -162,16 +177,18 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
           </div>
 
           {/* Middle: Title & Description */}
-          <div style={{ zIndex: 3 }}>
+          <div style={{ zIndex: 3, minWidth: 0 }}>
             <h3
               style={{
                 fontFamily: isFeatured ? 'var(--font-display)' : 'inherit',
-                fontSize: isFeatured ? '1.4rem' : '1.05rem',
+                fontSize: isFeatured ? 'clamp(1.1rem, 3.2vw, 1.35rem)' : '1.05rem',
                 fontWeight: 700,
                 color: 'var(--color-text)',
                 margin: '0 0 6px 0',
                 lineHeight: 1.25,
                 letterSpacing: '-0.02em',
+                wordBreak: 'break-word',
+                overflowWrap: 'anywhere',
               }}
             >
               {tool.name}
@@ -182,6 +199,8 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
                 color: 'var(--color-text-secondary)',
                 lineHeight: 1.5,
                 margin: 0,
+                wordBreak: 'break-word',
+                overflowWrap: 'anywhere',
               }}
             >
               {tool.description}
@@ -193,7 +212,7 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
             <div
               style={{
                 marginTop: '8px',
-                padding: '12px',
+                padding: '10px 12px',
                 backgroundColor: 'var(--color-bg-alt)',
                 border: '1px solid var(--color-border)',
                 borderRadius: 'var(--radius-sm)',
@@ -203,14 +222,17 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '8px',
                 zIndex: 3,
+                minWidth: 0,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--color-accent)' }} />
-                <span>BENCHMARK: 0ms LATENCY (LOCAL WORKER)</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flexWrap: 'wrap' }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--color-accent)', flexShrink: 0 }} />
+                <span style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>BENCHMARK: 0ms LATENCY</span>
               </div>
-              <span style={{ color: 'var(--color-accent)', fontWeight: 600 }}>RUN_TOOL →</span>
+              <span style={{ color: 'var(--color-accent)', fontWeight: 600, flexShrink: 0, marginLeft: 'auto' }}>RUN_TOOL →</span>
             </div>
           )}
 
@@ -227,6 +249,8 @@ export function ToolWorkbenchCard({ tool, isFeatured = false }: ToolWorkbenchCar
               paddingTop: '10px',
               marginTop: '4px',
               zIndex: 3,
+              flexWrap: 'wrap',
+              gap: '6px',
             }}
           >
             <span>OFFLINE_CAPABLE</span>

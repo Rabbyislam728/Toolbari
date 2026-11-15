@@ -7,7 +7,8 @@ export type ToolCategory =
   | 'svg-design'
   | 'pdf'
   | 'text'
-  | 'developer';
+  | 'developer'
+  | 'video-audio';
 
 export interface ToolDefinition {
   id: string;
@@ -20,6 +21,7 @@ export interface ToolDefinition {
   icon: string; // Lucide icon name
   featured: boolean;
   isNew: boolean;
+  isHot?: boolean;
   status: 'active' | 'coming-soon';
   relatedTools: string[]; // slugs
   faqs: { question: string; answer: string }[];
@@ -77,6 +79,14 @@ export const categories: CategoryDefinition[] = [
     icon: 'Code',
     color: 'text-amber-600',
   },
+  {
+    id: 'video-audio',
+    name: 'Video & Audio Tools',
+    slug: 'video-audio-tools',
+    description: 'Extract audio to MP3, create animated GIFs from video clips, cut audio, and process media directly in your browser.',
+    icon: 'Video',
+    color: 'text-rose-600',
+  },
 ];
 
 export const tools: ToolDefinition[] = [
@@ -112,6 +122,7 @@ export const tools: ToolDefinition[] = [
     icon: 'Maximize2',
     featured: true,
     isNew: false,
+    isHot: true,
     status: 'active',
     relatedTools: ['image-compressor', 'image-cropper'],
     supportedFormats: ['JPEG', 'PNG', 'WebP'],
@@ -252,6 +263,7 @@ export const tools: ToolDefinition[] = [
     icon: 'FileImage',
     featured: false,
     isNew: false,
+    isHot: true,
     status: 'active',
     relatedTools: ['images-to-pdf', 'pdf-to-images'],
     supportedFormats: ['JPEG', 'PNG', 'WebP input', 'PDF output'],
@@ -317,6 +329,65 @@ export const tools: ToolDefinition[] = [
     relatedTools: ['color-palette-extractor', 'color-converter'],
     supportedFormats: ['JPEG', 'PNG', 'WebP'],
     faqs: [],
+  },
+  {
+    id: 'background-remover',
+    slug: 'background-remover',
+    name: 'Background Remover',
+    description: 'Instantly remove image backgrounds with in-browser AI segmentation.',
+    longDescription: 'Automatically remove image backgrounds from photos of people, products, animals, and objects. Runs neural network segmentation directly in your web browser with zero server uploads for total privacy. Download clean, transparent PNG cutouts instantly.',
+    category: 'image',
+    keywords: ['background remover', 'remove bg', 'transparent background', 'cutout', 'alpha channel', 'ai segmentation', 'transparent png'],
+    icon: 'Scissors',
+    featured: true,
+    isNew: false,
+    isHot: true,
+    status: 'active',
+    relatedTools: ['image-compressor', 'image-cropper', 'png-to-webp'],
+    supportedFormats: ['PNG', 'JPEG', 'WebP input', 'PNG output (RGBA transparent)'],
+    faqs: [
+      {
+        question: 'Are my photos uploaded to a remote server?',
+        answer: 'No. The entire AI background segmentation process runs 100% locally on your computer or device using WebAssembly and WebGL. Your private images never leave your browser.',
+      },
+      {
+        question: 'Does this produce a real transparent PNG or a white overlay?',
+        answer: 'It produces an authentic PNG with a true transparent 8-bit alpha channel cutout, ready to be placed on any background or used in design mockups.',
+      },
+      {
+        question: 'What types of images work best?',
+        answer: 'Photos with clear subject contrast (such as portrait headshots, e-commerce products, cars, pets, and discrete objects) yield the cleanest cutouts.',
+      },
+    ],
+  },
+  {
+    id: 'heic-to-jpg',
+    slug: 'heic-to-jpg',
+    name: 'HEIC to JPG Converter',
+    description: 'Convert Apple iPhone HEIC and HEIF photos to universal JPEG format.',
+    longDescription: 'Convert high-efficiency HEIC and HEIF images taken on iPhones and iPads into standard, universally compatible JPEG images. Customize compression quality, preview the converted picture, and download your JPG file in seconds. Completely private and client-side.',
+    category: 'image',
+    keywords: ['heic to jpg', 'heic converter', 'heif to jpeg', 'iphone photo convert', 'apple image converter', 'heic'],
+    icon: 'Image',
+    featured: true,
+    isNew: false,
+    status: 'active',
+    relatedTools: ['jpg-to-png', 'png-to-jpg', 'image-compressor'],
+    supportedFormats: ['HEIC input', 'HEIF input', 'JPEG output'],
+    faqs: [
+      {
+        question: 'Why do iPhone photos save as HEIC files?',
+        answer: 'Apple uses HEIC (High Efficiency Image Container) by default on iOS devices because it delivers high visual quality at roughly half the file size of standard JPEGs. However, many Windows PCs, web tools, and older devices cannot open HEIC files without conversion.',
+      },
+      {
+        question: 'Is conversion lossy or does it degrade quality?',
+        answer: 'You can adjust the JPEG quality slider up to 100% to preserve maximum visual fidelity. Our default 92% setting provides an optimal balance of crisp detail and reasonable file size.',
+      },
+      {
+        question: 'Is my photo uploaded to any server?',
+        answer: 'No. The HEIC decoding and JPEG encoding occur completely inside your browser via client-side WebAssembly.',
+      },
+    ],
   },
 
   // ─── SVG & DESIGN TOOLS ───────────────────────────────────
@@ -396,7 +467,7 @@ export const tools: ToolDefinition[] = [
     keywords: ['favicon', 'icon', 'website', 'browser', 'tab', 'sizes'],
     icon: 'Globe',
     featured: false,
-    isNew: true,
+    isNew: false,
     status: 'active',
     relatedTools: ['image-resizer', 'svg-to-png'],
     supportedFormats: ['JPEG', 'PNG', 'WebP', 'SVG input'],
@@ -412,7 +483,8 @@ export const tools: ToolDefinition[] = [
     keywords: ['color', 'palette', 'extract', 'dominant', 'scheme', 'image'],
     icon: 'Palette',
     featured: false,
-    isNew: true,
+    isNew: false,
+    isHot: true,
     status: 'active',
     relatedTools: ['color-picker', 'color-converter'],
     supportedFormats: ['JPEG', 'PNG', 'WebP'],
@@ -597,6 +669,7 @@ export const tools: ToolDefinition[] = [
     icon: 'FileImage',
     featured: false,
     isNew: false,
+    isHot: true,
     status: 'active',
     relatedTools: ['pdf-to-images', 'pdf-merge'],
     supportedFormats: ['JPEG', 'PNG', 'WebP input', 'PDF output'],
@@ -630,6 +703,7 @@ export const tools: ToolDefinition[] = [
     icon: 'Info',
     featured: false,
     isNew: false,
+    isHot: true,
     status: 'active',
     relatedTools: ['pdf-text-extract', 'pdf-viewer'],
     supportedFormats: ['PDF'],
@@ -661,7 +735,8 @@ export const tools: ToolDefinition[] = [
     keywords: ['edit', 'annotate', 'text', 'image', 'signature', 'highlight', 'draw', 'shapes'],
     icon: 'Edit',
     featured: true,
-    isNew: true,
+    isNew: false,
+    isHot: true,
     status: 'active',
     relatedTools: ['pdf-viewer', 'pdf-watermark', 'pdf-page-numbers'],
     supportedFormats: ['PDF'],
@@ -669,6 +744,68 @@ export const tools: ToolDefinition[] = [
     faqs: [
       { question: 'Can I edit existing text in the PDF?', answer: 'No. This editor adds new content (text, images, drawings) on top of existing pages. Editing embedded text in a PDF requires specialized tools not available in the browser.' },
       { question: 'Is my PDF uploaded to a server?', answer: 'No. All editing and rendering happens locally in your browser.' },
+    ],
+  },
+  {
+    id: 'pdf-to-word',
+    slug: 'pdf-to-word',
+    name: 'PDF to Word Converter',
+    description: 'Convert PDF documents into editable Microsoft Word (.docx) files.',
+    longDescription: 'Extract text, paragraphs, headings, and structure from PDF documents and compile an authentic, editable Microsoft Word (.docx) file directly in your browser. No registration or file upload required.',
+    category: 'pdf',
+    keywords: ['pdf to word', 'pdf to docx', 'convert pdf', 'editable word', 'pdf converter', 'document'],
+    icon: 'FileText',
+    featured: true,
+    isNew: false,
+    isHot: true,
+    status: 'active',
+    relatedTools: ['word-to-pdf', 'pdf-text-extract', 'pdf-editor'],
+    supportedFormats: ['PDF input', 'DOCX output'],
+    limitations: ['Extracts real selectable text and headings. Scanned image-only PDFs without OCR layers contain no text to extract. Complex multi-column magazine layouts are converted into linear flow.'],
+    faqs: [
+      {
+        question: 'Does this create a real DOCX file or just rename the PDF?',
+        answer: 'It generates an authentic Microsoft Word (.docx) OpenXML document with real editable paragraphs, headings, and text runs using client-side JavaScript.',
+      },
+      {
+        question: 'Can it convert scanned paper PDFs or photographs of documents?',
+        answer: 'This tool extracts selectable text embedded in vector PDFs. Scanned image-only PDFs that lack a text layer require Optical Character Recognition (OCR) and cannot be converted by standard text extraction.',
+      },
+      {
+        question: 'Is my document private and secure?',
+        answer: 'Yes. All parsing and DOCX generation happen 100% locally in your browser memory. Your confidential documents are never sent across the internet.',
+      },
+    ],
+  },
+  {
+    id: 'word-to-pdf',
+    slug: 'word-to-pdf',
+    name: 'Word to PDF Converter',
+    description: 'Convert Microsoft Word (.docx) documents into clean, printable PDFs.',
+    longDescription: 'Convert Microsoft Word DOCX documents into standard, universally viewable PDF documents directly in your browser. Preserves headings, text formatting, bullet lists, tables, and embedded images with live document preview before downloading.',
+    category: 'pdf',
+    keywords: ['word to pdf', 'docx to pdf', 'convert docx', 'word converter', 'docx', 'pdf'],
+    icon: 'FileText',
+    featured: true,
+    isNew: false,
+    isHot: true,
+    status: 'active',
+    relatedTools: ['pdf-to-word', 'pdf-merge', 'pdf-compress'],
+    supportedFormats: ['DOCX input', 'PDF output'],
+    limitations: ['Converts standard OpenXML document elements including headings, text, tables, and images. Proprietary Word drawing canvases or macros are normalized for standard A4 viewing.'],
+    faqs: [
+      {
+        question: 'What types of Word files are supported?',
+        answer: 'Standard Microsoft Word documents with the .docx extension (Office Open XML format). Older legacy .doc binary files from Word 97-2003 are not supported.',
+      },
+      {
+        question: 'Does the converted PDF retain tables and images?',
+        answer: 'Yes. The conversion engine extracts and renders document headings, paragraphs, styled text, tables, and embedded graphics into an A4 paginated PDF.',
+      },
+      {
+        question: 'Does my file ever leave my device?',
+        answer: 'No. The entire conversion process runs locally in your web browser. Your private documents remain strictly on your machine.',
+      },
     ],
   },
 
@@ -760,7 +897,7 @@ export const tools: ToolDefinition[] = [
     featured: false,
     isNew: false,
     status: 'active',
-    relatedTools: ['find-replace', 'code-diff'],
+    relatedTools: ['find-replace', 'word-counter'],
     faqs: [],
   },
   {
@@ -958,6 +1095,7 @@ export const tools: ToolDefinition[] = [
     icon: 'Braces',
     featured: false,
     isNew: false,
+    isHot: true,
     status: 'active',
     relatedTools: ['json-to-csv', 'json-formatter'],
     faqs: [],
@@ -1140,7 +1278,7 @@ export const tools: ToolDefinition[] = [
     keywords: ['color', 'diff', 'difference', 'delta e', 'contrast', 'accessibility', 'wcag', 'compare'],
     icon: 'Palette',
     featured: false,
-    isNew: true,
+    isNew: false,
     status: 'active',
     relatedTools: ['color-converter', 'color-picker'],
     faqs: [],
@@ -1170,24 +1308,9 @@ export const tools: ToolDefinition[] = [
     keywords: ['random', 'test', 'data', 'mock', 'fake', 'generate', 'name', 'email'],
     icon: 'Shuffle',
     featured: false,
-    isNew: true,
-    status: 'active',
-    relatedTools: ['uuid-generator', 'lorem-ipsum'],
-    faqs: [],
-  },
-  {
-    id: 'code-diff',
-    slug: 'code-diff',
-    name: 'Code Diff Checker',
-    description: 'Compare two code snippets and highlight differences.',
-    longDescription: 'Paste two code blocks side by side and see a line-by-line diff with additions, deletions, and modifications highlighted.',
-    category: 'developer',
-    keywords: ['diff', 'compare', 'code', 'changes', 'side by side', 'merge'],
-    icon: 'GitCompare',
-    featured: false,
     isNew: false,
     status: 'active',
-    relatedTools: ['text-diff', 'json-formatter'],
+    relatedTools: ['uuid-generator', 'lorem-ipsum'],
     faqs: [],
   },
   {
@@ -1200,7 +1323,8 @@ export const tools: ToolDefinition[] = [
     keywords: ['zip', 'compress zip', 'create zip', 'make zip', 'zip file', 'zip folder', 'archive', 'unzip'],
     icon: 'Archive',
     featured: true,
-    isNew: true,
+    isNew: false,
+    isHot: true,
     status: 'active',
     relatedTools: ['zip-editor', 'image-compressor', 'pdf-merge'],
     faqs: [
@@ -1224,7 +1348,8 @@ export const tools: ToolDefinition[] = [
     keywords: ['zip editor', 'edit zip', 'extract zip', 'unzip', 'delete from zip', 'add to zip', 'view zip', 'read zip'],
     icon: 'FolderArchive',
     featured: true,
-    isNew: true,
+    isNew: false,
+    isHot: true,
     status: 'active',
     relatedTools: ['zip-compressor', 'json-formatter', 'base64'],
     faqs: [
@@ -1248,7 +1373,8 @@ export const tools: ToolDefinition[] = [
     keywords: ['qr', 'qr code', 'barcode generator', 'wifi qr', 'url qr', 'svg qr', 'qrcode', 'scanner'],
     icon: 'QrCode',
     featured: true,
-    isNew: true,
+    isNew: false,
+    isHot: true,
     status: 'active',
     relatedTools: ['url-encoder', 'uuid-generator', 'hash-generator'],
     supportedFormats: ['PNG output', 'SVG output'],
@@ -1264,6 +1390,216 @@ export const tools: ToolDefinition[] = [
       {
         question: 'Is my QR code data or Wi-Fi password sent to any server?',
         answer: 'No. The entire QR code generation and rendering process runs 100% locally in your browser using client-side JavaScript. Your Wi-Fi credentials, URLs, and text never leave your computer.',
+      },
+    ],
+  },
+  {
+    id: 'unit-converter',
+    slug: 'unit-converter',
+    name: 'Unit Converter',
+    description: 'Convert units for length, weight, temperature, area, volume, speed, and digital storage.',
+    longDescription: 'High-precision multi-category unit converter for length, weight/mass, temperature, area, volume, speed, and digital data storage. Features instant bidirectional conversions, unit swap, formula explanations, and a complete category comparison matrix.',
+    category: 'developer',
+    keywords: ['unit converter', 'metric converter', 'length converter', 'weight converter', 'temperature converter', 'celsius to fahrenheit', 'digital storage converter', 'speed converter'],
+    icon: 'ArrowRightLeft',
+    featured: true,
+    isNew: false,
+    isHot: true,
+    status: 'active',
+    relatedTools: ['timestamp-converter', 'color-converter', 'word-counter'],
+    faqs: [
+      {
+        question: 'Which measurement categories are included?',
+        answer: 'The converter includes 7 comprehensive categories: Length, Weight & Mass, Temperature, Area, Volume, Speed, and Digital Storage.',
+      },
+      {
+        question: 'Are temperature conversions accurate for non-linear scales?',
+        answer: 'Yes. Temperature formulas use exact thermodynamic conversion algorithms for Celsius, Fahrenheit, Kelvin, and Rankine scales rather than simple multipliers.',
+      },
+      {
+        question: 'How are decimal places and large numbers formatted?',
+        answer: 'Results are calculated at high mathematical precision with floating-point safeguards, displaying up to 8 significant decimal places and using standard exponential notation for extreme values.',
+      },
+    ],
+  },
+  // ─── NEW TOOLS (PDF, IMAGE, VIDEO & AUDIO) ────────────────
+  {
+    id: 'ppt-to-pdf',
+    slug: 'ppt-to-pdf',
+    name: 'PPT to PDF',
+    description: 'Convert PowerPoint presentations (PPTX) into high-quality PDF documents.',
+    longDescription: 'Convert PowerPoint (.pptx) slides into genuine PDF documents with accurate slide order, layout preservation, embedded images, and typography. 100% private in-browser client RAM execution—no files are uploaded to any server.',
+    category: 'pdf',
+    keywords: ['ppt to pdf', 'powerpoint to pdf', 'convert pptx to pdf', 'slides to pdf', 'presentation converter', 'pptx to pdf online'],
+    icon: 'Presentation',
+    featured: true,
+    isNew: true,
+    isHot: true,
+    status: 'active',
+    relatedTools: ['ppt-to-image', 'word-to-pdf', 'pdf-to-word', 'pdf-compress'],
+    supportedFormats: ['PPTX', 'PPT'],
+    faqs: [
+      {
+        question: 'How does in-browser PPT to PDF conversion work?',
+        answer: 'ToolBari parses the OpenXML presentation structure, media relationships, and slide layouts directly inside your web browser. Each slide is rendered to high-resolution vector and graphic canvas layers, then compiled into a genuine multi-page PDF using PDF-lib without sending any data to external servers.',
+      },
+      {
+        question: 'Are my presentations uploaded to any server or stored?',
+        answer: 'Never. All parsing, image decompression, and PDF compilation occurs strictly in your device memory (RAM). Your presentations never leave your local machine.',
+      },
+      {
+        question: 'Which PowerPoint versions and formats are supported?',
+        answer: 'Modern PowerPoint files (.pptx, Office 2007 through Office 365) are fully supported with shape and media rendering. Legacy binary .ppt (PowerPoint 97-2003) files should be saved as .pptx prior to conversion to maintain zero-server privacy.',
+      },
+    ],
+  },
+  {
+    id: 'ppt-to-image',
+    slug: 'ppt-to-image',
+    name: 'PPT to Image',
+    description: 'Convert PowerPoint slides into separate high-resolution PNG or JPG images.',
+    longDescription: 'Export PowerPoint presentation slides as individual PNG or JPG images at standard, 2x HD, or 3x Ultra HD resolutions. Download individual slide graphics or download all slides packaged in a single ZIP archive.',
+    category: 'pdf',
+    keywords: ['ppt to image', 'powerpoint to png', 'powerpoint to jpg', 'export slides', 'slides to pictures', 'convert presentation to image', 'pptx to image'],
+    icon: 'Presentation',
+    featured: true,
+    isNew: true,
+    isHot: true,
+    status: 'active',
+    relatedTools: ['ppt-to-pdf', 'pdf-to-image', 'image-compressor'],
+    supportedFormats: ['PPTX', 'PPT'],
+    faqs: [
+      {
+        question: 'Can I choose the output image format and quality?',
+        answer: 'Yes. You can choose between crisp lossless PNG or compact JPG, and select from Standard (1x), High-Definition (2x), or Ultra HD (3x) rendering scales.',
+      },
+      {
+        question: 'How do I download all slides at once?',
+        answer: 'Click "Convert Slides to Images", and ToolBari automatically generates a "Download All Slides (ZIP)" package containing every rendered slide in sequential order, plus individual image download options.',
+      },
+      {
+        question: 'Is my slide data secure?',
+        answer: 'Yes, 100%. All slide rendering and ZIP packaging executes directly in your browser. No images or presentation files are transmitted over the internet.',
+      },
+    ],
+  },
+  {
+    id: 'passport-photo-maker',
+    slug: 'passport-photo-maker',
+    name: 'Passport & Stamp Photo Maker',
+    description: 'Create official passport, visa, and stamp-size photos with custom dimensions, DPI control, and A4 print sheets.',
+    longDescription: 'Generate perfectly dimensioned passport, visa, and stamp photos with custom millimeter or inch measurements, biometric face alignment guides, background color adjustments, 300 DPI print quality, and printable A4 grid sheets.',
+    category: 'image',
+    keywords: ['passport photo', 'stamp size photo', 'stamp photo maker', 'passport size photo', 'visa photo maker', 'id photo maker', 'stamp size admit card', 'stamp photo bangladesh', 'a4 print sheet', '300 dpi photo', 'online passport picture'],
+    icon: 'UserCheck',
+    featured: true,
+    isNew: true,
+    isHot: true,
+    status: 'active',
+    relatedTools: ['image-cropper', 'image-resizer', 'background-remover'],
+    supportedFormats: ['JPEG', 'PNG', 'WebP'],
+    faqs: [
+      {
+        question: 'Which passport and stamp size presets are supported?',
+        answer: 'ToolBari supports dedicated Stamp Size formats including Standard Stamp (25x30mm for job applications & admit cards), Mini Stamp (20x25mm), Square Stamp (25x25mm), and Admit Card Stamp (22x28mm), alongside official passport specifications for Bangladesh (40x50mm), US (2x2 inch), India (35x45mm), UK/EU/Schengen (35x45mm), Canada (50x70mm), and Gulf/Middle East Visa (40x60mm).',
+      },
+      {
+        question: 'How many stamp or passport photos fit on the printable A4 sheet?',
+        answer: 'Because stamp photos are compact, an A4 photo paper sheet fits up to 48 standard stamp photos (25x30mm) or up to 63 mini stamp photos (20x25mm) in crisp 300 DPI with border cut lines. For passport photos (e.g. 40x50mm or 35x45mm), an A4 sheet accommodates 12 to 24 photos.',
+      },
+      {
+        question: 'What are the biometric photo guidelines?',
+        answer: 'The interactive preview features an overlay guide for aligning eyes and chin. Official government agencies typically require neutral expressions, direct eye contact with the camera, even lighting, and plain white or off-white backgrounds.',
+      },
+    ],
+  },
+  {
+    id: 'video-to-mp3',
+    slug: 'video-to-mp3',
+    name: 'Video to MP3',
+    description: 'Extract audio from video files and convert directly to high-quality MP3.',
+    longDescription: 'Extract audio streams from MP4, WebM, MOV, and MKV video files and encode genuine MP3 or lossless WAV files in your browser. Choose bitrates up to 320 kbps with instant audio preview before downloading.',
+    category: 'video-audio',
+    keywords: ['video to mp3', 'extract audio from video', 'mp4 to mp3', 'webm to mp3', 'audio extractor', 'convert video to sound', 'video audio converter'],
+    icon: 'Music',
+    featured: true,
+    isNew: true,
+    isHot: true,
+    status: 'active',
+    relatedTools: ['video-to-gif', 'audio-cutter', 'unit-converter'],
+    supportedFormats: ['MP4', 'WebM', 'MOV', 'MKV'],
+    faqs: [
+      {
+        question: 'Does this create a real MP3 file?',
+        answer: 'Yes. ToolBari decodes the video audio stream with the browser Web Audio engine and encodes genuine MPEG-1 Audio Layer III (MP3) frames using an embedded LAME encoder at up to 320 kbps.',
+      },
+      {
+        question: 'Is there a file upload limit?',
+        answer: 'Because processing happens directly in your browser RAM without network latency, files up to 100MB process smoothly. Videos without an audio track will display a descriptive warning.',
+      },
+      {
+        question: 'Can I export in lossless audio format?',
+        answer: 'Yes. In addition to MP3, you can select lossless WAV format to preserve original uncompressed PCM quality.',
+      },
+    ],
+  },
+  {
+    id: 'video-to-gif',
+    slug: 'video-to-gif',
+    name: 'Video to GIF',
+    description: 'Convert video clips into animated GIFs with custom speed, frame rate, and dimensions.',
+    longDescription: 'Transform MP4, WebM, and MOV video clips into lightweight, animated GIFs. Select exact start and end times, choose frame rates (5 to 15 fps), adjust dimensions, and preview animations live before saving.',
+    category: 'video-audio',
+    keywords: ['video to gif', 'mp4 to gif', 'make gif from video', 'animated gif creator', 'video clip to gif', 'webm to gif'],
+    icon: 'Film',
+    featured: true,
+    isNew: true,
+    isHot: true,
+    status: 'active',
+    relatedTools: ['video-to-mp3', 'image-compressor', 'audio-cutter'],
+    supportedFormats: ['MP4', 'WebM', 'MOV'],
+    faqs: [
+      {
+        question: 'How do I select the video segment for the GIF?',
+        answer: 'Use the interactive start and end time inputs or video scrubber to choose your desired clip. Clip duration is capped at 15 seconds to ensure fast processing and prevent excessive GIF file size.',
+      },
+      {
+        question: 'How are colors and quality optimized?',
+        answer: 'The GIF engine dynamically samples each video frame and computes an optimal 256-color palette to minimize color banding while keeping file size compact.',
+      },
+      {
+        question: 'Does my video upload to an external server?',
+        answer: 'No. All frame extraction, color quantization, and GIF compilation occurs strictly on your device inside browser memory.',
+      },
+    ],
+  },
+  {
+    id: 'audio-cutter',
+    slug: 'audio-cutter',
+    name: 'Audio Cutter',
+    description: 'Trim and cut audio files with visual waveform editing and instant preview.',
+    longDescription: 'Trim MP3, WAV, AAC, and OGG audio tracks with visual waveform visualization. Drag start and end handles or enter millisecond time inputs, preview the selected range, and export to high-quality MP3 or lossless WAV.',
+    category: 'video-audio',
+    keywords: ['audio cutter', 'trim audio', 'mp3 cutter', 'cut song', 'audio trimmer', 'wav cutter', 'ringtone maker', 'crop audio'],
+    icon: 'Scissors',
+    featured: true,
+    isNew: true,
+    isHot: true,
+    status: 'active',
+    relatedTools: ['video-to-mp3', 'video-to-gif'],
+    supportedFormats: ['MP3', 'WAV', 'OGG', 'AAC', 'FLAC', 'M4A'],
+    faqs: [
+      {
+        question: 'How precise is the audio trimming?',
+        answer: 'ToolBari provides sample-accurate waveform visualization with draggable selection handles and numerical inputs supporting millisecond (0.01s) precision.',
+      },
+      {
+        question: 'Can I listen to my trimmed selection before exporting?',
+        answer: 'Yes! Click "Play Selected Range" to audition only your highlighted segment with a real-time playback cursor before saving.',
+      },
+      {
+        question: 'What output formats are supported?',
+        answer: 'You can export your trimmed sound clip directly as standard MP3 (at 128, 192, 256, or 320 kbps) or as uncompressed WAV.',
       },
     ],
   },

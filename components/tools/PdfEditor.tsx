@@ -1009,6 +1009,9 @@ export function PdfEditor({ tool }: PdfEditorProps) {
             <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 4 }}>
               Add pictures at any position, place clean text, draw signatures, highlight, and whiteout with zero server uploads
             </div>
+            <div style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 4 }}>
+              Recommended size: Up to 50MB (Processed 100% locally in browser memory)
+            </div>
           </div>
 
           <div
@@ -1057,9 +1060,9 @@ export function PdfEditor({ tool }: PdfEditorProps) {
             }}
           >
             {/* File info */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--color-text)' }}>{file.name}</span>
-              <span className="badge" style={{ backgroundColor: 'var(--color-bg-alt)', border: '1px solid var(--color-border)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--color-text)', wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{file.name}</span>
+              <span className="badge" style={{ backgroundColor: 'var(--color-bg-alt)', border: '1px solid var(--color-border)', flexShrink: 0 }}>
                 {totalPages} {totalPages === 1 ? 'Page' : 'Pages'}
               </span>
             </div>

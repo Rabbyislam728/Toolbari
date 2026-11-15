@@ -549,7 +549,7 @@ export function PdfTools({ tool }: PdfToolsProps) {
                 : 'Click to select PDF document'}
             </div>
             <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 4 }}>
-              Zero server uploads • Fast client-side manipulation
+              Zero server uploads • Fast client-side manipulation • Recommended: up to 50MB
             </div>
           </div>
           <button type="button" className="btn btn-secondary btn-sm" style={{ pointerEvents: 'none' }}>

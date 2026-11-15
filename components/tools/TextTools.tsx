@@ -301,7 +301,7 @@ export function TextTools({ tool }: TextToolsProps) {
       {/* 1. TEXT DIFF COMPARISON */}
       {tool.slug === 'text-diff' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 16 }}>
             <div>
               <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
                 Original Text
@@ -364,7 +364,7 @@ export function TextTools({ tool }: TextToolsProps) {
         </div>
       ) : tool.slug === 'markdown-preview' ? (
         /* 2. MARKDOWN LIVE PREVIEW */
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 20 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <label style={{ fontSize: 13, fontWeight: 600 }}>Markdown Input:</label>
             <textarea

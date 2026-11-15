@@ -76,6 +76,33 @@ export function Header() {
 
           {/* Desktop nav */}
           <nav style={{ display: 'flex', alignItems: 'center', gap: 4 }} className="desktop-nav">
+            <Link
+              href="/hot-tools"
+              style={{
+                padding: '6px 12px',
+                fontSize: 14,
+                fontWeight: 600,
+                color: 'var(--color-accent, #D9430F)',
+                borderRadius: 'var(--radius-sm)',
+                transition: 'all var(--transition-fast)',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = 'var(--color-bg-alt)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                <path d="M12 2c.5 3 2.5 5 4.5 7 1.5 1.5 2.5 3.5 2.5 6a7 7 0 0 1-14 0c0-2.5 1-4.5 2.5-6 1-1 2-2.5 2.5-4 .5 2 1.5 3 2 4z"/>
+              </svg>
+              <span>Hot Tools</span>
+            </Link>
             {categories.map((cat) => (
               <Link
                 key={cat.id}
@@ -206,6 +233,26 @@ export function Header() {
         </button>
 
         <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <Link
+            href="/hot-tools"
+            onClick={() => setMobileOpen(false)}
+            style={{
+              padding: '10px 12px',
+              fontSize: 15,
+              fontWeight: 600,
+              color: 'var(--color-accent, #D9430F)',
+              borderRadius: 'var(--radius-sm)',
+              textDecoration: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+              <path d="M12 2c.5 3 2.5 5 4.5 7 1.5 1.5 2.5 3.5 2.5 6a7 7 0 0 1-14 0c0-2.5 1-4.5 2.5-6 1-1 2-2.5 2.5-4 .5 2 1.5 3 2 4z"/>
+            </svg>
+            <span>Hot Tools</span>
+          </Link>
           {categories.map((cat) => (
             <Link
               key={cat.id}

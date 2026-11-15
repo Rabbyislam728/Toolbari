@@ -3,11 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useReducedMotion } from 'framer-motion';
-import { categories } from '@/config/tools';
+import { categories, tools } from '@/config/tools';
 
 export function WorkbenchFooter() {
   const shouldReduceMotion = useReducedMotion();
   const [isWordmarkHovered, setIsWordmarkHovered] = useState(false);
+  const totalTools = tools.filter((t) => t.status === 'active').length;
 
   return (
     <footer
@@ -67,7 +68,7 @@ export function WorkbenchFooter() {
                 margin: 0,
               }}
             >
-              The precision workbench for everyday digital tasks. 71 private client-side utilities with zero server transmission.
+              The precision workbench for everyday digital tasks. {totalTools}+ private client-side utilities with zero server transmission.
             </p>
             <div
               style={{
@@ -233,7 +234,7 @@ export function WorkbenchFooter() {
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
             <span>
-              Developed by <strong style={{ color: 'var(--color-text)', fontWeight: 700 }}>SciZor</strong>
+              Developed by <strong style={{ color: 'var(--color-text)', fontWeight: 700 }}>Tanvir Rafi</strong>
             </span>
             <span>&bull;</span>
             <span>PRIVACY ARCHITECTURE: ZERO-KNOWLEDGE RAM ISOLATION</span>

@@ -20,7 +20,9 @@ export function ToolBentoGrid({ onOpenCommandPalette }: ToolBentoGridProps) {
   // Filtered tools
   const filteredTools = useMemo(() => {
     let list = tools.filter((t) => t.status === 'active');
-    if (selectedCategory !== 'all') {
+    if (selectedCategory === 'hot') {
+      list = list.filter((t) => t.isHot === true);
+    } else if (selectedCategory !== 'all') {
       list = list.filter((t) => t.category === selectedCategory);
     }
     if (searchQuery.trim()) {
@@ -140,6 +142,8 @@ export function ToolBentoGrid({ onOpenCommandPalette }: ToolBentoGridProps) {
             color: 'var(--color-text-muted)',
             borderBottom: '1px solid var(--color-border)',
             paddingBottom: '10px',
+            flexWrap: 'wrap',
+            gap: '8px',
           }}
         >
           <span>
@@ -168,7 +172,7 @@ export function ToolBentoGrid({ onOpenCommandPalette }: ToolBentoGridProps) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
               gap: '16px',
             }}
           >

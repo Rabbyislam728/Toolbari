@@ -342,6 +342,9 @@ export function ZipTools({ tool }: ZipToolsProps) {
               <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 4 }}>
                 Supports documents, images, code, audio, and any file format. 100% processed on your device.
               </div>
+              <div style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 4 }}>
+                Recommended total size: Up to 100MB for optimal in-browser memory compression
+              </div>
             </div>
 
             <button
@@ -579,6 +582,9 @@ export function ZipTools({ tool }: ZipToolsProps) {
                 </div>
                 <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginTop: 4 }}>
                   Inspect contents, remove files, inject new items, extract single files, or repackage
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 4 }}>
+                  Recommended archive size: Up to 100MB for smooth client-side extraction
                 </div>
               </div>
 

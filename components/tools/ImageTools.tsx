@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import type { ToolDefinition } from '@/config/tools';
 import { ResultPanel } from '@/components/workbench/ResultPanel';
 import { ImageFileDetails } from './ImageFileDetails';
+import { ImageCropper } from './ImageCropper';
 
 interface ImageToolsProps {
   tool: ToolDefinition;
@@ -244,6 +245,10 @@ function applyBackgroundColorToCanvas(
 }
 
 export function ImageTools({ tool }: ImageToolsProps) {
+  if (tool.slug === 'image-cropper') {
+    return <ImageCropper tool={tool} />;
+  }
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [resultUrl, setResultUrl] = useState<string | null>(null);
@@ -1339,7 +1344,7 @@ export function ImageTools({ tool }: ImageToolsProps) {
           )}
 
           {/* Image Previews Side-by-Side */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 20 }}>
             {/* Original Preview */}
             <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

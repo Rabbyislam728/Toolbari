@@ -55,7 +55,7 @@ export default function PrivacyPage() {
           <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>5. Contact Us</h2>
           <p style={{ fontSize: 14, color: 'var(--color-text-secondary)', lineHeight: 1.7, margin: 0 }}>
             If you have questions or feedback regarding our privacy practices, you can contact the ToolBari team at{' '}
-            <span style={{ fontFamily: 'monospace', color: 'var(--color-accent)' }}>privacy@toolbari.com</span>.
+            <span style={{ fontFamily: 'monospace', color: 'var(--color-accent)' }}>privacy@toolbari.bond</span>.
           </p>
         </section>
       </div>

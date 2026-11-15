@@ -11,12 +11,62 @@ import { DevTools } from './DevTools';
 import { ZipTools } from './ZipTools';
 import { PdfCompressor } from './PdfCompressor';
 import { QrCodeGenerator } from './QrCodeGenerator';
+import { PdfToWord } from './PdfToWord';
+import { WordToPdf } from './WordToPdf';
+import { BackgroundRemover } from './BackgroundRemover';
+import { HeicToJpg } from './HeicToJpg';
+import { UnitConverter } from './UnitConverter';
+import { ImageCropper } from './ImageCropper';
+import { PptToPdf } from './PptToPdf';
+import { PptToImage } from './PptToImage';
+import { PassportPhotoMaker } from './PassportPhotoMaker';
+import { VideoToMp3 } from './VideoToMp3';
+import { VideoToGif } from './VideoToGif';
+import { AudioCutter } from './AudioCutter';
 
 interface ToolWorkspaceProps {
   tool: ToolDefinition;
 }
 
 export function ToolWorkspace({ tool }: ToolWorkspaceProps) {
+  if (tool.slug === 'ppt-to-pdf') {
+    return <PptToPdf tool={tool} />;
+  }
+  if (tool.slug === 'ppt-to-image') {
+    return <PptToImage tool={tool} />;
+  }
+  if (tool.slug === 'passport-photo-maker') {
+    return <PassportPhotoMaker tool={tool} />;
+  }
+  if (tool.slug === 'video-to-mp3') {
+    return <VideoToMp3 tool={tool} />;
+  }
+  if (tool.slug === 'video-to-gif') {
+    return <VideoToGif tool={tool} />;
+  }
+  if (tool.slug === 'audio-cutter') {
+    return <AudioCutter tool={tool} />;
+  }
+
+  if (tool.slug === 'image-cropper') {
+    return <ImageCropper tool={tool} />;
+  }
+  if (tool.slug === 'pdf-to-word') {
+    return <PdfToWord tool={tool} />;
+  }
+  if (tool.slug === 'word-to-pdf') {
+    return <WordToPdf tool={tool} />;
+  }
+  if (tool.slug === 'background-remover') {
+    return <BackgroundRemover tool={tool} />;
+  }
+  if (tool.slug === 'heic-to-jpg') {
+    return <HeicToJpg tool={tool} />;
+  }
+  if (tool.slug === 'unit-converter') {
+    return <UnitConverter tool={tool} />;
+  }
+
   if (tool.slug === 'qr-code-generator') {
     return <QrCodeGenerator tool={tool} />;
   }

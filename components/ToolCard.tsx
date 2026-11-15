@@ -18,13 +18,31 @@ export function ToolCard({ tool, compact = false }: ToolCardProps) {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        padding: compact ? '16px' : '20px',
+        padding: compact ? '14px' : 'clamp(16px, 3.5vw, 20px)',
         textDecoration: 'none',
         gap: compact ? 8 : 12,
         position: 'relative',
+        minWidth: 0,
+        overflow: 'hidden',
       }}
     >
-      {tool.isNew && (
+      {tool.isHot ? (
+        <span
+          className="badge"
+          style={{
+            position: 'absolute',
+            top: compact ? 12 : 16,
+            right: compact ? 12 : 16,
+            backgroundColor: 'var(--color-bg-alt)',
+            border: '1px solid var(--color-border)',
+            color: 'var(--color-accent, #D9430F)',
+            fontSize: 11,
+            fontWeight: 700,
+          }}
+        >
+          Hot
+        </span>
+      ) : tool.isNew ? (
         <span
           className="badge"
           style={{
@@ -40,8 +58,8 @@ export function ToolCard({ tool, compact = false }: ToolCardProps) {
         >
           New
         </span>
-      )}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      ) : null}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingRight: (tool.isHot || tool.isNew) ? 44 : 0 }}>
         <div style={{
           width: compact ? 34 : 38,
           height: compact ? 34 : 38,
@@ -57,17 +75,17 @@ export function ToolCard({ tool, compact = false }: ToolCardProps) {
           <ToolIcon name={tool.icon} size={compact ? 16 : 18} />
         </div>
         {compact && (
-          <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--color-text)' }}>
+          <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--color-text)', wordBreak: 'break-word' }}>
             {tool.name}
           </span>
         )}
       </div>
       {!compact && (
         <>
-          <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--color-text)' }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--color-text)', wordBreak: 'break-word', paddingRight: (tool.isHot || tool.isNew) ? 44 : 0 }}>
             {tool.name}
           </div>
-          <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+          <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.5, wordBreak: 'break-word' }}>
             {tool.description}
           </div>
           {category && (
@@ -197,6 +215,31 @@ function ToolIcon({ name, size = 20 }: { name: string; size?: number }) {
     Image: (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+      </svg>
+    ),
+    Presentation: (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" />
+      </svg>
+    ),
+    Video: (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" />
+      </svg>
+    ),
+    Music: (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+      </svg>
+    ),
+    Film: (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="20" height="20" x="2" y="2" rx="2.18" ry="2.18" /><line x1="7" x2="7" y1="2" y2="22" /><line x1="17" x2="17" y1="2" y2="22" /><line x1="2" x2="22" y1="12" y2="12" /><line x1="2" x2="7" y1="7" y2="7" /><line x1="2" x2="7" y1="17" y2="17" /><line x1="17" x2="22" y1="17" y2="17" /><line x1="17" x2="22" y1="7" y2="7" />
+      </svg>
+    ),
+    UserCheck: (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><polyline points="16 11 18 13 22 9" />
       </svg>
     ),
     FileText: (

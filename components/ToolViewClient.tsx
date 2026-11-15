@@ -12,6 +12,28 @@ interface ToolViewClientProps {
   relatedTools: ToolDefinition[];
 }
 
+function getFileSizeLimitNotice(tool: ToolDefinition): string {
+  if (tool.slug === 'zip-compressor' || tool.slug === 'zip-editor') {
+    return 'Recommended archive size up to 100MB (Processed in-memory to prevent browser freezing)';
+  }
+  if (tool.category === 'pdf' || tool.slug.includes('pdf') || tool.slug === 'word-to-pdf' || tool.slug.includes('ppt')) {
+    return 'Recommended file size up to 50MB (Processed 100% locally in browser RAM)';
+  }
+  if (tool.category === 'video-audio' || tool.slug.includes('video') || tool.slug.includes('audio')) {
+    return 'Recommended file size up to 100MB (Processed 100% locally in browser RAM)';
+  }
+  if (tool.category === 'image' || tool.slug === 'heic-to-jpg' || tool.slug === 'background-remover') {
+    return 'Recommended file size up to 35MB–50MB (Optimal for client-side Canvas and memory)';
+  }
+  if (tool.category === 'svg-design') {
+    return 'Recommended file size up to 15MB for vector files';
+  }
+  if (tool.category === 'text' || tool.category === 'developer') {
+    return 'Recommended input size up to 10MB text stream';
+  }
+  return 'Recommended file size up to 50MB (Processed 100% inside local device RAM)';
+}
+
 export function ToolViewClient({ tool, category, relatedTools }: ToolViewClientProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -88,6 +110,22 @@ export function ToolViewClient({ tool, category, relatedTools }: ToolViewClientP
             In-Browser Processing
           </span>
 
+          {tool.isHot && (
+            <span
+              className="badge"
+              style={{
+                backgroundColor: 'rgba(217, 67, 15, 0.1)',
+                color: 'var(--color-accent, #D9430F)',
+                border: '1px solid var(--color-accent)',
+                fontWeight: 700,
+                fontSize: 12,
+                padding: '4px 10px',
+                borderRadius: '9999px',
+              }}
+            >
+              Hot
+            </span>
+          )}
           {tool.isNew && <span className="badge badge-new">New</span>}
         </div>
 
@@ -114,6 +152,41 @@ export function ToolViewClient({ tool, category, relatedTools }: ToolViewClientP
         >
           {tool.description}
         </p>
+
+        {/* 1-Line Recommended File Size / RAM Limit Notice */}
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            fontSize: 12.5,
+            fontFamily: 'var(--font-mono)',
+            color: 'var(--color-text-secondary)',
+            backgroundColor: 'var(--color-bg-card)',
+            border: '1px solid var(--color-border)',
+            padding: '6px 14px',
+            borderRadius: 'var(--radius-sm, 6px)',
+            maxWidth: '100%',
+            flexWrap: 'wrap',
+            wordBreak: 'break-word',
+            textAlign: 'left',
+          }}
+        >
+          <span
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: '50%',
+              backgroundColor: 'var(--color-accent)',
+              display: 'inline-block',
+              flexShrink: 0,
+            }}
+          />
+          <span style={{ wordBreak: 'break-word' }}>
+            <strong style={{ color: 'var(--color-text)', fontWeight: 600 }}>Size Limit:</strong>{' '}
+            {getFileSizeLimitNotice(tool)}
+          </span>
+        </div>
       </div>
 
       {/* Main Interactive Tool Workspace */}
@@ -127,7 +200,7 @@ export function ToolViewClient({ tool, category, relatedTools }: ToolViewClientP
       <section
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
           gap: 20,
           marginTop: 12,
         }}
@@ -172,6 +245,15 @@ export function ToolViewClient({ tool, category, relatedTools }: ToolViewClientP
               </div>
             </div>
           )}
+
+          <div style={{ marginTop: 10 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--color-text-muted)', letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: 4 }}>
+              File Size Limit / Recommended Size
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+              {getFileSizeLimitNotice(tool)}
+            </div>
+          </div>
         </div>
 
         {/* How to use */}
