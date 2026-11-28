@@ -233,8 +233,30 @@ export function WorkbenchFooter() {
             &copy; 2026 ToolBari &bull; Zero Hassle. Zero Uploads.
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
-            <span>
-              Developed by <strong style={{ color: 'var(--color-text)', fontWeight: 700 }}>Tanvir Rafi</strong>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              Developed by
+              <a
+                href="https://bongoorbit.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  color: 'var(--color-text)',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                }}
+              >
+                <img
+                  src="/bongoorbit-logo.png"
+                  alt="BongoOrbit"
+                  width={16}
+                  height={16}
+                  style={{ display: 'block', objectFit: 'contain' }}
+                />
+                <span>BongoOrbit</span>
+              </a>
             </span>
             <span>&bull;</span>
             <span>PRIVACY ARCHITECTURE: ZERO-KNOWLEDGE RAM ISOLATION</span>
