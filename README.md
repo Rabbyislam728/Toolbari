@@ -223,3 +223,6 @@ ToolBari uses a centralized registry in [`config/tools.ts`](config/tools.ts):
 Developed by <a href="https://bongoorbit.com/"><img src="public/bongoorbit-logo.png" alt="BongoOrbit" width="16" height="16" /> <strong>BongoOrbit</strong></a>
 
 </div>
+
+
+Small documentation update contributed by Rabbyislam728.
