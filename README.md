@@ -231,3 +231,4 @@ Small documentation update contributed by Rabbyislam728.
 
 Small documentation updates are welcome. Please keep changes focused, and open a pull request against the default branch.
 If you spot a typo or a broken link, a small pull request is the fastest way to fix it.
+Please keep documentation changes small and focused.
