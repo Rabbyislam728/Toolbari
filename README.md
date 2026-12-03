@@ -226,3 +226,7 @@ Developed by <a href="https://bongoorbit.com/"><img src="public/bongoorbit-logo.
 
 
 Small documentation update contributed by Rabbyislam728.
+
+## Contributing
+
+Small documentation updates are welcome. Please keep changes focused, and open a pull request against the default branch.
